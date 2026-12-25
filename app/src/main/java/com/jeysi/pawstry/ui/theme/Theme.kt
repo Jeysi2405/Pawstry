@@ -11,27 +11,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 object CozyColors {
-    val ParchmentBg = Color(0xFFFAF2E3)
-    val CreamCard = Color(0xFFFFF9EF)
-    val WarmSand = Color(0xFFF1E2C9)
-    val CardBorder = Color(0xFFDDC3A1)
-    val EspressoInk = Color(0xFF3E2416)
-    val CocoaMuted = Color(0xFF7B5B46)
-    val Terracotta = Color(0xFFC96840)
-    val HoneyAmber = Color(0xFFE5A235)
-    val SageGreen = Color(0xFF5F8B58)
-    val BerryBlush = Color(0xFFC85B52)
-    val StarPlum = Color(0xFF75558C)
+    val ParchmentBg = Color(0xFFF6EFE4)
+    val CreamCard = Color(0xFFFFFCF7)
+    val WarmSand = Color(0xFFEDE2D0)
+    val CardBorder = Color(0xFFE0D1BC)
+    val Hairline = Color(0xFFECE0CE)
+    val EspressoInk = Color(0xFF2F1D13)
+    val CocoaMuted = Color(0xFF785E4D)
+    val Terracotta = Color(0xFFC85D37)
+    val TerracottaSoft = Color(0xFFF8E4DA)
+    val HoneyAmber = Color(0xFFDF9B2D)
+    val HoneySoft = Color(0xFFFCF0D2)
+    val SageGreen = Color(0xFF4F7E4D)
+    val SageSoft = Color(0xFFE1EEE0)
+    val BerryBlush = Color(0xFFC24D47)
+    val BerrySoft = Color(0xFFF8E1DF)
+    val StarPlum = Color(0xFF6B4C86)
+    val StarSoft = Color(0xFFEDE4F4)
 }
 
-private val CozyLightColorScheme = lightColorScheme(
+private val PawstryLightColorScheme = lightColorScheme(
     primary = CozyColors.Terracotta,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFF7DEC8),
+    primaryContainer = CozyColors.TerracottaSoft,
     onPrimaryContainer = CozyColors.EspressoInk,
     secondary = CozyColors.SageGreen,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDDEBD8),
+    secondaryContainer = CozyColors.SageSoft,
     onSecondaryContainer = CozyColors.EspressoInk,
     tertiary = CozyColors.HoneyAmber,
     onTertiary = CozyColors.EspressoInk,
@@ -44,33 +50,36 @@ private val CozyLightColorScheme = lightColorScheme(
     outline = CozyColors.CardBorder
 )
 
-private val CozyTypography = Typography(
+private val PawstryTypography = Typography(
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 21.sp,
-        lineHeight = 26.sp,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.3).sp,
         color = CozyColors.EspressoInk
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 21.sp,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        letterSpacing = (-0.2).sp,
         color = CozyColors.EspressoInk
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 18.sp,
+        letterSpacing = (-0.1).sp,
         color = CozyColors.EspressoInk
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
+        fontSize = 12.5.sp,
+        lineHeight = 17.sp,
         color = CozyColors.CocoaMuted
     ),
     labelMedium = TextStyle(
@@ -82,16 +91,16 @@ private val CozyTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 14.sp
+        fontSize = 10.5.sp,
+        lineHeight = 13.sp
     )
 )
 
 @Composable
 fun PawstryTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = CozyLightColorScheme,
-        typography = CozyTypography,
+        colorScheme = PawstryLightColorScheme,
+        typography = PawstryTypography,
         content = content
     )
 }

@@ -40,17 +40,17 @@ data class SimResult(
  */
 object BakerySimulation {
 
-    // Normalized seat positions (x, y) inside the 2D shop interior
+    // Balanced seat positions (x, y) inside the 2D shop dining floor
     val seatPositions: List<Pair<Float, Float>> = listOf(
-        0.24f to 0.80f, // Seat 0: Starter Oak Table
-        0.50f to 0.82f, // Seat 1: Second Bistro Table
-        0.76f to 0.80f, // Seat 2: Window Nook Table
-        0.37f to 0.88f  // Seat 3: Fireside Plush Booth
+        0.34f to 0.79f, // Seat 0: Starter Oak Table (balanced left-center)
+        0.67f to 0.79f, // Seat 1: Oak Table (right-center)
+        0.16f to 0.84f, // Seat 2: Window Table (left)
+        0.51f to 0.85f  // Seat 3: Corner Booth (front-center)
     )
 
-    val doorwayPosition: Pair<Float, Float> = 0.94f to 0.67f
+    val doorwayPosition: Pair<Float, Float> = 0.91f to 0.67f
     val ovenFeedbackPosition: Pair<Float, Float> = 0.19f to 0.50f
-    val espressoFeedbackPosition: Pair<Float, Float> = 0.72f to 0.50f
+    val espressoFeedbackPosition: Pair<Float, Float> = 0.70f to 0.50f
 
     fun tick(state: GameState, dtSec: Float, rng: Random = Random): SimResult {
         val dt = dtSec.coerceIn(0f, 0.25f)
@@ -110,18 +110,9 @@ object BakerySimulation {
             maxStock = maxStock,
             hasAutoHelper = BakeryEconomy.helperLevel(state, HelperId.PIP_FOX) > 0,
             rng = rng
-        ) { bakedRecipe ->
+        ) { _ ->
             totalCrafted++
             events.add(SimEvent.TREAT_BAKED)
-            feedbacks.add(
-                FloatingFeedback(
-                    id = nextId++,
-                    x = ovenFeedbackPosition.first + (rng.nextFloat() - 0.5f) * 0.06f,
-                    y = ovenFeedbackPosition.second,
-                    text = "+1 ${bakedRecipe.displayName.substringBefore(' ')}",
-                    colorHex = 0xFFFFE0A3
-                )
-            )
         }
 
         val espressoUpdated = advanceStation(
@@ -131,18 +122,9 @@ object BakerySimulation {
             maxStock = maxStock,
             hasAutoHelper = BakeryEconomy.helperLevel(state, HelperId.MOCHI_CAT) > 0,
             rng = rng
-        ) { brewedRecipe ->
+        ) { _ ->
             totalCrafted++
             events.add(SimEvent.TREAT_BAKED)
-            feedbacks.add(
-                FloatingFeedback(
-                    id = nextId++,
-                    x = espressoFeedbackPosition.first + (rng.nextFloat() - 0.5f) * 0.06f,
-                    y = espressoFeedbackPosition.second,
-                    text = "+1 ${brewedRecipe.displayName.substringAfterLast(' ')}",
-                    colorHex = 0xFFFFF2DD
-                )
-            )
         }
 
         var ovenStock = ovenUpdated.readyStock
@@ -227,8 +209,8 @@ object BakerySimulation {
                             tips.add(
                                 DroppedTip(
                                     id = nextId++,
-                                    x = (guest.x + (rng.nextFloat() - 0.5f) * 0.08f).coerceIn(0.12f, 0.88f),
-                                    y = (guest.y + 0.04f).coerceIn(0.68f, 0.92f),
+                                    x = (guest.x + if (guest.x > 0.75f) -0.09f else 0.09f).coerceIn(0.10f, 0.90f),
+                                    y = (guest.y + 0.06f).coerceIn(0.72f, 0.93f),
                                     amount = tipAmount
                                 )
                             )
@@ -402,15 +384,6 @@ object BakerySimulation {
                 totalCrafted++
                 events.add(SimEvent.TREAT_BAKED)
                 val nextRecipe = pickNextStationRecipe(state, station, rng)
-                feedbacks.add(
-                    FloatingFeedback(
-                        id = nextId++,
-                        x = pos.first,
-                        y = pos.second - 0.03f,
-                        text = "Ready!",
-                        colorHex = 0xFFFFE5A8
-                    )
-                )
                 runtime.copy(
                     activeRecipe = nextRecipe,
                     progress = boosted - 1f,
@@ -418,15 +391,6 @@ object BakerySimulation {
                     tapBounce = 1f
                 )
             } else {
-                feedbacks.add(
-                    FloatingFeedback(
-                        id = nextId++,
-                        x = pos.first + (rng.nextFloat() - 0.5f) * 0.05f,
-                        y = pos.second,
-                        text = if (station == StationType.OVEN) "Bake!" else "Brew!",
-                        colorHex = 0xFFFFF5E1
-                    )
-                )
                 runtime.copy(progress = boosted, tapBounce = 1f)
             }
         }
@@ -445,8 +409,26 @@ object BakerySimulation {
     }
 
     /**
-     * Player taps a waiting guest (or taps "Serve Now") to deliver handmade cozy service
-     * with a +40% Handmade Bonus and builds the 5-serve Oven Rush streak!
+     * One-tap Serve helper: serves the oldest waiting guest (and scoops any dropped tips),
+     * or collects waiting tips if no guest is waiting.
+     */
+    fun quickServeOrCollect(state: GameState, rng: Random = Random): SimResult {
+        val nextWaiting = state.guests
+            .filter { it.stage == GuestStage.WAITING }
+            .minByOrNull { it.patienceRemaining }
+        if (nextWaiting != null) {
+            return serveGuestByTap(state, nextWaiting.id, rng)
+        }
+        val firstTip = state.droppedTips.firstOrNull()
+        if (firstTip != null) {
+            return collectTip(state, firstTip.id)
+        }
+        return SimResult(state)
+    }
+
+    /**
+     * Player taps a waiting guest (or taps "Serve") to deliver handmade service
+     * with a +40% bonus and build the 5-serve Rush streak.
      */
     fun serveGuestByTap(state: GameState, guestId: Long, rng: Random = Random): SimResult {
         val target = state.guests.firstOrNull { it.id == guestId && it.stage == GuestStage.WAITING }
@@ -482,7 +464,7 @@ object BakerySimulation {
                 id = nextId++,
                 x = target.x,
                 y = target.y - 0.12f,
-                text = "+${BakeryEconomy.formatAcorns(payout)} Bonus!",
+                text = "+${BakeryEconomy.formatAcorns(payout)}",
                 colorHex = 0xFFFFD86B
             )
         )

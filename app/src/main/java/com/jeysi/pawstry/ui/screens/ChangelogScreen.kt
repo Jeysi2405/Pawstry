@@ -34,6 +34,13 @@ import androidx.compose.ui.unit.sp
 import com.jeysi.pawstry.ui.theme.CozyColors
 
 val APP_CHANGELOG: List<Pair<String, List<String>>> = listOf(
+    "v1.4.0" to listOf(
+        "+ Added a one-tap Serve Guest / Collect Tip button in the center bar for effortless one-hand play.",
+        "~ Redesigned the 2D bakery scene with oak floorboards, a center rug, chairs, detailed espresso and oven art, and cleaner spacing.",
+        "~ Moved station badges onto the counter and lowered windows so the top bar and badges never overlap.",
+        "~ Simplified the Menu and Decor lists to show active items and upcoming unlocks first with aligned buttons and recipe bonus bars.",
+        "~ Unified typography with steady tabular numbers, quieter popups, and grouped Settings cards."
+    ),
     "v1.1.3" to listOf(
         "+ Added an in-app Changelog screen in Settings to view version history."
     ),

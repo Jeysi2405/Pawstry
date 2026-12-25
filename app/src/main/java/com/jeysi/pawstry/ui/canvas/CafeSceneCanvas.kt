@@ -45,9 +45,8 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
- * Full-bleed 60fps interactive 2D bakery and shop canvas.
- * Supports direct tapping on the Stone Oven, Coffee Bar, waiting woodland regulars' order bubbles,
- * and sparkling dropped tips on tables.
+ * Interactive 2D bakery scene with clear architecture, grounded furniture,
+ * non-overlapping station indicators, and expressive animated animal staff & guests.
  */
 @Composable
 fun CafeSceneCanvas(
@@ -61,15 +60,15 @@ fun CafeSceneCanvas(
     val feedbackTextPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
-            setShadowLayer(5f, 0f, 2f, android.graphics.Color.argb(160, 42, 24, 14))
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            setShadowLayer(6f, 0f, 2f, android.graphics.Color.argb(175, 36, 20, 12))
         }
     }
     val badgePaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            color = android.graphics.Color.rgb(66, 40, 25)
+            color = android.graphics.Color.rgb(47, 29, 19)
         }
     }
 
@@ -83,32 +82,32 @@ fun CafeSceneCanvas(
                     val nx = offset.x / w
                     val ny = offset.y / h
 
-                    // 1. Check sparkling dropped tips first (generous tap radius)
+                    // 1. Check dropped tips first (generous tap radius)
                     val hitTip = state.droppedTips.minByOrNull { hypot((nx - it.x).toDouble(), (ny - it.y).toDouble()) }
                     if (hitTip != null && hypot((nx - hitTip.x).toDouble(), (ny - hitTip.y).toDouble()) < 0.095) {
                         onTapTip(hitTip.id)
                         return@detectTapGestures
                     }
 
-                    // 2. Check waiting woodland regulars & their order thought bubbles
+                    // 2. Check waiting guests and their order bubbles
                     val waitingHit = state.guests
                         .filter { it.stage == GuestStage.WAITING }
                         .minByOrNull { guest ->
                             val dBody = hypot((nx - guest.x).toDouble(), (ny - guest.y).toDouble())
-                            val dBubble = hypot((nx - guest.x).toDouble(), (ny - (guest.y - 0.11f)).toDouble())
+                            val dBubble = hypot((nx - guest.x).toDouble(), (ny - (guest.y - 0.12f)).toDouble())
                             minOf(dBody, dBubble)
                         }
                     if (waitingHit != null) {
                         val dBody = hypot((nx - waitingHit.x).toDouble(), (ny - waitingHit.y).toDouble())
-                        val dBubble = hypot((nx - waitingHit.x).toDouble(), (ny - (waitingHit.y - 0.11f)).toDouble())
-                        if (minOf(dBody, dBubble) < 0.13) {
+                        val dBubble = hypot((nx - waitingHit.x).toDouble(), (ny - (waitingHit.y - 0.12f)).toDouble())
+                        if (minOf(dBody, dBubble) < 0.14) {
                             onTapGuest(waitingHit.id)
                             return@detectTapGestures
                         }
                     }
 
-                    // 3. Direct taps on the Stone Oven (left) or Coffee Bar (right)
-                    if (ny in 0.34f..0.72f) {
+                    // 3. Direct taps on the Oven (left) or Coffee Bar (right)
+                    if (ny in 0.36f..0.72f) {
                         if (nx < 0.50f) {
                             onTapStation(StationType.OVEN)
                         } else {
@@ -117,7 +116,7 @@ fun CafeSceneCanvas(
                         return@detectTapGestures
                     }
 
-                    // 4. Anywhere else on lower floor gently helps whichever station needs progress
+                    // 4. Tap floor fallback helps whichever station has lower stock
                     val preferred = if (state.ovenStation.readyStock <= state.espressoStation.readyStock) {
                         StationType.OVEN
                     } else {
@@ -130,7 +129,6 @@ fun CafeSceneCanvas(
         val w = size.width
         val h = size.height
 
-        // Resolve effective sky lighting phase & rain
         val effectiveDay = when (state.weatherMode) {
             WeatherMode.AUTO -> state.dayTime
             WeatherMode.SUNNY -> 0.24f
@@ -141,94 +139,95 @@ fun CafeSceneCanvas(
             (state.weatherMode == WeatherMode.AUTO && state.isRainingAuto)
         val nightFactor = computeNightFactor(effectiveDay)
 
-        // 1. Interior timber wall & wainscoting backdrop
+        // 1. Interior warm striped plaster wall & oak wainscoting (top beam leaves clean space for HUD)
         drawInteriorWalls(w, h, nightFactor)
 
-        // 2. Twin arched woodland windows with live sky, clouds, hills, stars, rain & fireflies
-        drawArchedWoodlandWindow(w * 0.14f, h * 0.14f, w * 0.30f, h * 0.27f, effectiveDay, nightFactor, isRaining, animTimeSec)
-        drawArchedWoodlandWindow(w * 0.56f, h * 0.14f, w * 0.30f, h * 0.27f, effectiveDay, nightFactor, isRaining, animTimeSec + 1.9f)
+        // 2. Twin arched windows positioned cleanly BELOW the top HUD bar
+        val winTop = h * 0.21f
+        val winH = h * 0.23f
+        drawArchedWindow(w * 0.08f, winTop, w * 0.31f, winH, effectiveDay, nightFactor, isRaining, animTimeSec)
+        drawArchedWindow(w * 0.52f, winTop, w * 0.31f, winH, effectiveDay, nightFactor, isRaining, animTimeSec + 1.8f)
 
-        // Optional Sunroom potted plants & trailing window ivy
+        // Center menu chalkboard & cup shelf cleanly framed between windows
+        drawCenterMenuBoard(w, h, state, animTimeSec)
+
+        // Optional potted plants & trailing ivy by windows
         if (DecorId.SUNROOM_PLANTS in state.ownedDecor) {
-            drawSunroomPlants(w, h, animTimeSec)
+            drawWindowPlants(w, h, winTop, winH, animTimeSec)
         }
 
-        // Cozy chalkboard menu & copper pan shelf between windows
-        drawCenterWallShelfAndChalkboard(w, h, state, animTimeSec)
-
-        // Optional Crackling Brick Hearth Fireplace tucked along the left-center wall
+        // Optional brick fireplace tucked into lower-center wall behind counter
         if (DecorId.HEARTH_FIREPLACE in state.ownedDecor) {
-            drawHearthFireplace(w * 0.42f, h * 0.35f, w * 0.16f, h * 0.18f, animTimeSec)
+            drawBrickFireplace(w * 0.405f, h * 0.395f, w * 0.11f, h * 0.15f, animTimeSec)
         }
 
-        // Optional Vintage Vinyl Player tucked on the far right cabinet
+        // Wooden shop entrance door on far right wall (grounded cleanly onto the floor)
+        drawShopDoor(w, h, nightFactor)
+
+        // Optional record player cabinet tucked cleanly beside the coffee bar
         if (DecorId.VINYL_PLAYER in state.ownedDecor) {
-            drawVinylCorner(w * 0.88f, h * 0.44f, w * 0.10f, animTimeSec)
+            drawRecordPlayer(w * 0.82f, h * 0.475f, w * 0.088f, animTimeSec)
         }
 
-        // Doorway on far right wall
-        drawCafeDoorway(w, h)
+        // 3. Ceiling beam, pendant lamps, and optional string lights
+        drawCeilingAndLights(w, h, nightFactor, DecorId.FAIRY_LIGHTS in state.ownedDecor, animTimeSec)
 
-        // 3. Timber ceiling beams, pendant lamps & optional Warm Fairy Lights
-        drawCeilingBeamsAndLights(w, h, nightFactor, DecorId.FAIRY_LIGHTS in state.ownedDecor, animTimeSec)
+        // 4. Warm wood-plank bakery floor + woven center runner rug
+        drawWoodFloorAndRug(w, h, nightFactor)
 
-        // 4. Warm tiled bakery floor
-        drawBakeryFloor(w, h, nightFactor)
-
-        // 5. Woodland Staff behind the counter (Willow & Otis appear in backwork areas; Pip & Mochi at stations)
+        // 5. Hired animal staff positioned cleanly behind the counter
         if (BakeryEconomy.helperLevel(state, HelperId.WILLOW_OWL) > 0) {
-            drawHelperCritter(HelperId.WILLOW_OWL, Offset(w * 0.47f, h * 0.49f), w * 0.044f, animTimeSec)
+            drawHelperCritter(HelperId.WILLOW_OWL, Offset(w * 0.455f, h * 0.51f), w * 0.048f, animTimeSec)
         }
         if (BakeryEconomy.helperLevel(state, HelperId.OTIS_BEAR) > 0) {
-            drawHelperCritter(HelperId.OTIS_BEAR, Offset(w * 0.85f, h * 0.50f), w * 0.048f, animTimeSec)
+            drawHelperCritter(HelperId.OTIS_BEAR, Offset(w * 0.80f, h * 0.515f), w * 0.052f, animTimeSec)
         }
         if (BakeryEconomy.helperLevel(state, HelperId.PIP_FOX) > 0) {
-            drawHelperCritter(HelperId.PIP_FOX, Offset(w * 0.31f, h * 0.51f), w * 0.048f, animTimeSec)
+            drawHelperCritter(HelperId.PIP_FOX, Offset(w * 0.305f, h * 0.525f), w * 0.052f, animTimeSec)
         }
         if (BakeryEconomy.helperLevel(state, HelperId.MOCHI_CAT) > 0) {
-            drawHelperCritter(HelperId.MOCHI_CAT, Offset(w * 0.65f, h * 0.51f), w * 0.046f, animTimeSec)
+            drawHelperCritter(HelperId.MOCHI_CAT, Offset(w * 0.61f, h * 0.525f), w * 0.050f, animTimeSec)
         }
 
-        // 6. Main Interactive Bakery Counter: Stone Oven (left), Glass Pastry Case (center), Coffee Bar (right)
-        drawBakeryCounterAndStations(w, h, state, animTimeSec, badgePaint)
+        // 6. Main oak counter, detailed brick oven, angled pastry showcase, and espresso bar
+        drawCounterAndStations(w, h, state, animTimeSec, badgePaint)
 
-        // 7. Cozy Dining Tables (1 starter + up to 3 unlocked)
+        // 7. Grounded cafe dining tables with chairs
         val maxSeats = BakeryEconomy.maxSeats(state)
         for (seatIdx in 0 until maxSeats) {
             val (sx, sy) = BakerySimulation.seatPositions[seatIdx]
-            val isPlushBooth = seatIdx == 3
-            drawDiningTable(Offset(w * sx, h * (sy + 0.045f)), w * 0.095f, isPlushBooth)
+            drawTableSet(Offset(w * sx, h * sy), w * 0.095f, isBooth = seatIdx == 3)
         }
 
-        // 8. Bramble the Hedgehog scurrying joyfully across the floor collecting tips!
+        // 8. Bramble the Hedgehog patrolling the floor when hired
         if (BakeryEconomy.helperLevel(state, HelperId.BRAMBLE_HEDGEHOG) > 0) {
-            val patrolX = 0.50f + sin(animTimeSec * 0.65f) * 0.28f
-            val patrolY = 0.72f + cos(animTimeSec * 1.3f) * 0.015f
-            drawHelperCritter(HelperId.BRAMBLE_HEDGEHOG, Offset(w * patrolX, h * patrolY), w * 0.040f, animTimeSec * 1.4f)
+            val patrolX = 0.50f + sin(animTimeSec * 0.65f) * 0.27f
+            val patrolY = 0.725f + cos(animTimeSec * 1.3f) * 0.012f
+            drawHelperCritter(HelperId.BRAMBLE_HEDGEHOG, Offset(w * patrolX, h * patrolY), w * 0.044f, animTimeSec * 1.4f)
         }
 
-        // 9. Woodland Regular Guests sorted back-to-front by Y for clean depth
+        // 9. Animal guests sorted back-to-front by Y
         val sortedGuests = state.guests.sortedBy { it.y }
         for (guest in sortedGuests) {
-            drawGuestWithOrder(w, h, guest, animTimeSec)
+            drawGuestAndOrder(w, h, guest, animTimeSec)
         }
 
-        // 10. Sparkling Dropped Golden Acorn Tips on tables
+        // 10. Dropped golden acorn tips resting neatly beside tables
         for (tip in state.droppedTips) {
             drawDroppedTip(w, h, tip, animTimeSec)
         }
 
-        // 11. Diagonal golden morning sunbeams or warm cozy candlelight vignette
-        drawAtmosphericLighting(w, h, nightFactor, isRaining, state.ovenRushRemainingSec > 0f || state.specialVisitor.isBoostActive, animTimeSec)
+        // 11. Natural sunlight beams, evening mood tint, and Rush glow
+        drawSceneLighting(w, h, nightFactor, isRaining, state.ovenRushRemainingSec > 0f || state.specialVisitor.isBoostActive, animTimeSec)
 
-        // 12. Rising floating feedback texts & hearts
-        feedbackTextPaint.textSize = (w * 0.036f).coerceIn(28f, 44f)
+        // 12. Floating feedback popups
+        feedbackTextPaint.textSize = (w * 0.036f).coerceIn(28f, 42f)
         for (fb in state.floatingFeedbacks) {
             val alpha = (1f - (fb.age / 1.35f)).coerceIn(0f, 1f)
             val cx = w * fb.x
             val cy = h * fb.y
             if (fb.isHeart && fb.text == "\u2665") {
-                drawHeartIcon(Offset(cx, cy), w * 0.024f, CozyHeartRed.copy(alpha = alpha))
+                drawHeartIcon(Offset(cx, cy), w * 0.025f, CozyHeartRed.copy(alpha = alpha))
             } else {
                 feedbackTextPaint.color = android.graphics.Color.argb(
                     (alpha * 255).toInt(),
@@ -242,50 +241,52 @@ fun CafeSceneCanvas(
     }
 }
 
-private fun computeNightFactor(dayTime: Float): Float {
-    // 0.00..0.15 dawn, 0.15..0.55 day, 0.55..0.74 sunset, 0.74..0.95 twilight/night, 0.95..1.0 dawn
-    return when {
-        dayTime < 0.12f -> 0.55f * (1f - dayTime / 0.12f)
-        dayTime < 0.56f -> 0f
-        dayTime < 0.74f -> ((dayTime - 0.56f) / 0.18f) * 0.45f
-        dayTime < 0.92f -> 0.45f + ((dayTime - 0.74f) / 0.18f).coerceAtMost(1f) * 0.40f
-        else -> 0.85f * (1f - (dayTime - 0.92f) / 0.08f)
-    }.coerceIn(0f, 0.88f)
-}
+private fun computeNightFactor(dayTime: Float): Float = when {
+    dayTime < 0.12f -> 0.55f * (1f - dayTime / 0.12f)
+    dayTime < 0.56f -> 0f
+    dayTime < 0.74f -> ((dayTime - 0.56f) / 0.18f) * 0.45f
+    dayTime < 0.92f -> 0.45f + ((dayTime - 0.74f) / 0.18f).coerceAtMost(1f) * 0.40f
+    else -> 0.85f * (1f - (dayTime - 0.92f) / 0.08f)
+}.coerceIn(0f, 0.88f)
 
 private fun DrawScope.drawInteriorWalls(w: Float, h: Float, nightFactor: Float) {
-    val upperDay = Color(0xFFF6E6CD)
-    val upperNight = Color(0xFFCBB195)
-    val wallTop = lerp(upperDay, upperNight, nightFactor * 0.65f)
-    val wallBottom = lerp(Color(0xFFEBD2B0), Color(0xFFB59474), nightFactor * 0.65f)
+    val wallTop = lerp(Color(0xFFF6EAD8), Color(0xFFC5AB90), nightFactor * 0.65f)
+    val wallBot = lerp(Color(0xFFECD8BC), Color(0xFFB19070), nightFactor * 0.65f)
+    val wallBottomY = h * 0.655f
 
-    // Upper warm plaster wall
     drawRect(
-        brush = Brush.verticalGradient(listOf(wallTop, wallBottom)),
+        brush = Brush.verticalGradient(listOf(wallTop, wallBot), 0f, wallBottomY),
         topLeft = Offset.Zero,
-        size = Size(w, h * 0.65f)
+        size = Size(w, wallBottomY)
     )
 
-    // Honey-oak wainscoting lower half of wall
-    val wainscotTop = h * 0.43f
+    // Subtle vertical wallpaper stripes on upper wall
+    val stripeCol = Color(0xFF9C724A).copy(alpha = 0.055f)
+    val stripeW = w / 18f
+    for (i in 0 until 18 step 2) {
+        drawRect(stripeCol, Offset(i * stripeW, 0f), Size(stripeW, h * 0.46f))
+    }
+
+    // Honey-oak wainscoting lower wall
+    val wainscotTop = h * 0.46f
     drawRect(
-        color = lerp(Color(0xFFBA8453), Color(0xFF8C5D38), nightFactor * 0.5f),
+        color = lerp(Color(0xFFC08A5A), Color(0xFF8C5D39), nightFactor * 0.5f),
         topLeft = Offset(0f, wainscotTop),
-        size = Size(w, h * 0.22f)
+        size = Size(w, wallBottomY - wainscotTop)
     )
-    // Vertical beadboard grooves
-    val grooveColor = StorybookInk.copy(alpha = 0.18f)
-    val panelCount = 16
+    val grooveColor = StorybookInk.copy(alpha = 0.14f)
+    val panelCount = 18
     for (i in 1 until panelCount) {
         val x = w * (i.toFloat() / panelCount)
-        drawLine(grooveColor, Offset(x, wainscotTop), Offset(x, h * 0.65f), 2f)
+        drawLine(grooveColor, Offset(x, wainscotTop), Offset(x, wallBottomY), 2f)
     }
-    // Chair rail molding
-    drawRect(Color(0xFF8F5B34), Offset(0f, wainscotTop - 4f), Size(w, 10f))
-    drawLine(StorybookInk.copy(alpha = 0.45f), Offset(0f, wainscotTop + 6f), Offset(w, wainscotTop + 6f), 2f)
+    // Crisp chair rail trim
+    drawRect(Color(0xFF9B6339), Offset(0f, wainscotTop - 4f), Size(w, 9f))
+    drawLine(Color(0xFFD9A673).copy(alpha = 0.5f), Offset(0f, wainscotTop - 3f), Offset(w, wainscotTop - 3f), 2f)
+    drawLine(StorybookInk.copy(alpha = 0.35f), Offset(0f, wainscotTop + 5f), Offset(w, wainscotTop + 5f), 2f)
 }
 
-private fun DrawScope.drawArchedWoodlandWindow(
+private fun DrawScope.drawArchedWindow(
     left: Float,
     top: Float,
     width: Float,
@@ -299,65 +300,62 @@ private fun DrawScope.drawArchedWoodlandWindow(
     val skyBottom: Color
     when {
         isRaining -> {
-            skyTop = lerp(Color(0xFF6B8196), Color(0xFF313F54), nightFactor)
-            skyBottom = lerp(Color(0xFFB8C7CE), Color(0xFF566378), nightFactor)
+            skyTop = lerp(Color(0xFF6B8196), Color(0xFF2E3C52), nightFactor)
+            skyBottom = lerp(Color(0xFFBBC9CF), Color(0xFF536278), nightFactor)
         }
-        dayTime < 0.18f -> { // Morning blush
-            skyTop = Color(0xFF7CB4D4)
-            skyBottom = Color(0xFFFAD3A5)
+        dayTime < 0.18f -> {
+            skyTop = Color(0xFF7CB4D6)
+            skyBottom = Color(0xFFFAD7AC)
         }
-        dayTime < 0.55f -> { // Sunlit blue
-            skyTop = Color(0xFF6EAED6)
-            skyBottom = Color(0xFFDFF0E6)
+        dayTime < 0.55f -> {
+            skyTop = Color(0xFF71B2DB)
+            skyBottom = Color(0xFFE3F2EA)
         }
-        dayTime < 0.74f -> { // Golden apricot sunset
+        dayTime < 0.74f -> {
             skyTop = Color(0xFF7E6A99)
-            skyBottom = Color(0xFFF3A166)
+            skyBottom = Color(0xFFF2A46C)
         }
-        else -> { // Starlit indigo twilight
-            skyTop = Color(0xFF253252)
-            skyBottom = Color(0xFF5E5378)
+        else -> {
+            skyTop = Color(0xFF233050)
+            skyBottom = Color(0xFF584E75)
         }
     }
 
     val radius = width / 2f
     val archPath = Path().apply {
         moveTo(left, top + height)
-        lineTo(left, top + radius * 0.85f)
+        lineTo(left, top + radius * 0.72f)
         quadraticTo(left, top, left + radius, top)
-        quadraticTo(left + width, top, left + width, top + radius * 0.85f)
+        quadraticTo(left + width, top, left + width, top + radius * 0.72f)
         lineTo(left + width, top + height)
         close()
     }
 
     drawPath(archPath, Brush.verticalGradient(listOf(skyTop, skyBottom), top, top + height))
 
-    // Twinkling twilight stars & crescent moon
     if (nightFactor > 0.35f) {
         val starAlpha = ((nightFactor - 0.35f) / 0.5f).coerceIn(0f, 1f)
         for (i in 0..5) {
-            val sx = left + width * (0.18f + (i * 0.14f) % 0.68f)
-            val sy = top + height * (0.16f + ((i * 37) % 30) / 100f)
-            val twinkle = 0.55f + 0.45f * sin(animTime * 2.6f + i * 1.4f)
-            drawCircle(Color(0xFFFFF4C2).copy(alpha = starAlpha * twinkle), 2.5f, Offset(sx, sy))
+            val sx = left + width * (0.18f + (i * 0.14f) % 0.66f)
+            val sy = top + height * (0.18f + ((i * 37) % 28) / 100f)
+            val twinkle = 0.55f + 0.45f * sin(animTime * 2.5f + i * 1.4f)
+            drawCircle(Color(0xFFFFF4C2).copy(alpha = starAlpha * twinkle), 2.4f, Offset(sx, sy))
         }
-        drawCircle(Color(0xFFFFF0B8).copy(alpha = starAlpha * 0.9f), width * 0.085f, Offset(left + width * 0.72f, top + height * 0.24f))
+        drawCircle(Color(0xFFFFF0B8).copy(alpha = starAlpha * 0.9f), width * 0.08f, Offset(left + width * 0.72f, top + height * 0.25f))
     } else if (!isRaining) {
-        // Soft drifting clouds
-        val drift = ((animTime * 7f) % (width * 0.8f))
+        val drift = (animTime * 6f) % (width * 0.75f)
         val cx = left + width * 0.20f + drift * 0.55f
         val cy = top + height * 0.28f
-        drawOval(Color.White.copy(alpha = 0.65f), Offset(cx - width * 0.14f, cy), Size(width * 0.28f, height * 0.10f))
-        drawOval(Color.White.copy(alpha = 0.55f), Offset(cx - width * 0.04f, cy - height * 0.04f), Size(width * 0.22f, height * 0.10f))
+        drawOval(Color.White.copy(alpha = 0.72f), Offset(cx - width * 0.14f, cy), Size(width * 0.28f, height * 0.11f))
+        drawOval(Color.White.copy(alpha = 0.62f), Offset(cx - width * 0.03f, cy - height * 0.05f), Size(width * 0.22f, height * 0.11f))
     }
 
-    // Rolling woodland hills & stylized pine silhouettes inside the window
-    val farHill = lerp(Color(0xFF7FA37A), Color(0xFF33474A), nightFactor)
-    val nearHill = lerp(Color(0xFF5D855A), Color(0xFF24383B), nightFactor)
+    val farHill = lerp(Color(0xFF83A87E), Color(0xFF33474A), nightFactor)
+    val nearHill = lerp(Color(0xFF5F885C), Color(0xFF24383B), nightFactor)
     val hill1 = Path().apply {
         moveTo(left, top + height)
         lineTo(left, top + height * 0.66f)
-        quadraticTo(left + width * 0.38f, top + height * 0.50f, left + width, top + height * 0.72f)
+        quadraticTo(left + width * 0.40f, top + height * 0.50f, left + width, top + height * 0.72f)
         lineTo(left + width, top + height)
         close()
     }
@@ -366,19 +364,18 @@ private fun DrawScope.drawArchedWoodlandWindow(
     val hill2 = Path().apply {
         moveTo(left, top + height)
         lineTo(left, top + height * 0.80f)
-        quadraticTo(left + width * 0.64f, top + height * 0.64f, left + width, top + height * 0.82f)
+        quadraticTo(left + width * 0.62f, top + height * 0.65f, left + width, top + height * 0.82f)
         lineTo(left + width, top + height)
         close()
     }
     drawPath(hill2, nearHill)
 
-    // Tiny cozy pine trees along the ridge
     val pineCol = lerp(Color(0xFF426646), Color(0xFF1A2B2E), nightFactor)
     for (p in listOf(0.24f to 0.70f, 0.76f to 0.74f, 0.86f to 0.78f)) {
         val px = left + width * p.first
         val py = top + height * p.second
         val tree = Path().apply {
-            moveTo(px, py - height * 0.16f)
+            moveTo(px, py - height * 0.17f)
             lineTo(px + width * 0.07f, py)
             lineTo(px - width * 0.07f, py)
             close()
@@ -386,156 +383,137 @@ private fun DrawScope.drawArchedWoodlandWindow(
         drawPath(tree, pineCol)
     }
 
-    // Gentle diagonal rain streaks when rainy
     if (isRaining) {
-        val rainColor = Color(0xFFDCEBF5).copy(alpha = 0.55f)
+        val rainColor = Color(0xFFDCEBF5).copy(alpha = 0.58f)
         for (i in 0..8) {
-            val phase = ((animTime * 1.4f + i * 0.23f) % 1f)
+            val phase = (animTime * 1.4f + i * 0.23f) % 1f
             val rx = left + width * (0.14f + (i * 0.11f) % 0.76f) - phase * 10f
             val ry = top + height * 0.12f + phase * height * 0.78f
-            drawLine(rainColor, Offset(rx, ry), Offset(rx - 5f, ry + 14f), 2f, StrokeCap.Round)
+            drawLine(rainColor, Offset(rx, ry), Offset(rx - 5f, ry + 13f), 2f, StrokeCap.Round)
         }
     }
 
-    // Warm fireflies drifting outside at twilight
     if (nightFactor > 0.30f) {
         for (i in 0..2) {
-            val fx = left + width * (0.25f + i * 0.25f) + sin(animTime * 1.4f + i * 2f) * 8f
-            val fy = top + height * 0.72f + cos(animTime * 1.7f + i) * 7f
-            drawCircle(Color(0xFFFFE57F).copy(alpha = 0.75f), 3.5f, Offset(fx, fy))
+            val fx = left + width * (0.25f + i * 0.25f) + sin(animTime * 1.4f + i * 2f) * 7f
+            val fy = top + height * 0.74f + cos(animTime * 1.7f + i) * 6f
+            drawCircle(Color(0xFFFFE57F).copy(alpha = 0.78f), 3.4f, Offset(fx, fy))
         }
     }
 
-    // Wooden window muntins & arched frame
-    val frameCol = Color(0xFF7B4B2A)
-    drawLine(frameCol, Offset(left + radius, top), Offset(left + radius, top + height), 5f)
-    drawLine(frameCol, Offset(left, top + height * 0.56f), Offset(left + width, top + height * 0.56f), 5f)
-    drawPath(archPath, frameCol, style = Stroke(8f, join = StrokeJoin.Round))
-    drawPath(archPath, StorybookInk, style = Stroke(2.2f, join = StrokeJoin.Round))
+    // Subtle glass reflection diagonal
+    drawLine(
+        Color.White.copy(alpha = 0.16f),
+        Offset(left + width * 0.16f, top + height * 0.36f),
+        Offset(left + width * 0.40f, top + height * 0.14f),
+        6f, StrokeCap.Round
+    )
 
-    // Wooden window sill
-    drawRoundRect(
-        color = Color(0xFF9E653A),
-        topLeft = Offset(left - 8f, top + height - 2f),
-        size = Size(width + 16f, 12f),
-        cornerRadius = CornerRadius(5f, 5f)
-    )
-    drawRoundRect(
-        color = StorybookInk,
-        topLeft = Offset(left - 8f, top + height - 2f),
-        size = Size(width + 16f, 12f),
-        cornerRadius = CornerRadius(5f, 5f),
-        style = Stroke(2f)
-    )
+    val frameCol = Color(0xFF7B4B2A)
+    drawLine(frameCol, Offset(left + radius, top), Offset(left + radius, top + height), 4.5f)
+    drawLine(frameCol, Offset(left, top + height * 0.58f), Offset(left + width, top + height * 0.58f), 4.5f)
+    drawPath(archPath, frameCol, style = Stroke(7f, join = StrokeJoin.Round))
+    drawPath(archPath, StorybookInk, style = Stroke(2f, join = StrokeJoin.Round))
+
+    // Sill
+    drawRoundRect(Color(0xFF9E653A), Offset(left - 6f, top + height - 2f), Size(width + 12f, 10f), CornerRadius(4f, 4f))
+    drawRoundRect(StorybookInk, Offset(left - 6f, top + height - 2f), Size(width + 12f, 10f), CornerRadius(4f, 4f), Stroke(1.8f))
 }
 
-private fun DrawScope.drawSunroomPlants(w: Float, h: Float, animTime: Float) {
-    val sway = sin(animTime * 1.8f) * 4f
-    // Potted ferns on both window sills
-    for (px in listOf(w * 0.17f, w * 0.83f)) {
-        val py = h * 0.405f
+private fun DrawScope.drawWindowPlants(w: Float, h: Float, winTop: Float, winH: Float, animTime: Float) {
+    val sway = sin(animTime * 1.8f) * 3.5f
+    val sillY = winTop + winH
+    for (px in listOf(w * 0.11f, w * 0.80f)) {
         val pot = Path().apply {
-            moveTo(px - 14f, py - 16f)
-            lineTo(px - 10f, py)
-            lineTo(px + 10f, py)
-            lineTo(px + 14f, py - 16f)
+            moveTo(px - 13f, sillY - 15f)
+            lineTo(px - 9f, sillY)
+            lineTo(px + 9f, sillY)
+            lineTo(px + 13f, sillY - 15f)
             close()
         }
         drawPath(pot, Color(0xFFC96A42))
-        drawPath(pot, StorybookInk, style = Stroke(2f))
-        drawOval(Color(0xFF5C8A52), Offset(px - 22f + sway * 0.4f, py - 34f), Size(24f, 18f))
-        drawOval(Color(0xFF78A966), Offset(px - 2f + sway * 0.5f, py - 38f), Size(24f, 20f))
-        drawOval(Color(0xFF699659), Offset(px - 12f + sway * 0.3f, py - 44f), Size(22f, 22f))
+        drawPath(pot, StorybookInk, style = Stroke(1.8f))
+        drawOval(Color(0xFF56854E), Offset(px - 20f + sway * 0.4f, sillY - 31f), Size(22f, 16f))
+        drawOval(Color(0xFF74A564), Offset(px - 2f + sway * 0.5f, sillY - 35f), Size(22f, 18f))
+        drawOval(Color(0xFF639156), Offset(px - 11f + sway * 0.3f, sillY - 40f), Size(20f, 20f))
     }
-    // Trailing ivy vines draping down from top beam beside windows
-    for (ix in listOf(w * 0.12f, w * 0.45f, w * 0.88f)) {
+    for (ix in listOf(w * 0.06f, w * 0.40f, w * 0.845f)) {
         val vinePath = Path().apply {
-            moveTo(ix, h * 0.08f)
-            quadraticTo(ix + sway, h * 0.16f, ix - sway * 0.5f, h * 0.24f)
+            moveTo(ix, h * 0.16f)
+            quadraticTo(ix + sway, h * 0.23f, ix - sway * 0.5f, h * 0.30f)
         }
-        drawPath(vinePath, Color(0xFF4F7A48), style = Stroke(3.5f, cap = StrokeCap.Round))
+        drawPath(vinePath, Color(0xFF4F7A48), style = Stroke(3f, cap = StrokeCap.Round))
         for (leaf in 0..3) {
-            val ly = h * (0.11f + leaf * 0.036f)
-            val lx = ix + (if (leaf % 2 == 0) -7f else 7f) + sway * (leaf * 0.15f)
-            drawOval(Color(0xFF6F9F60), Offset(lx - 6f, ly - 4f), Size(12f, 8f))
+            val ly = h * (0.18f + leaf * 0.032f)
+            val lx = ix + (if (leaf % 2 == 0) -6f else 6f) + sway * (leaf * 0.15f)
+            drawOval(Color(0xFF6F9F60), Offset(lx - 5.5f, ly - 3.5f), Size(11f, 7f))
         }
     }
 }
 
-private fun DrawScope.drawCenterWallShelfAndChalkboard(w: Float, h: Float, state: GameState, animTime: Float) {
-    // Cozy hanging wooden chalkboard between the two windows
-    val boardW = w * 0.105f
-    val boardH = h * 0.13f
-    val bx = w * 0.50f - boardW / 2f
-    val by = h * 0.17f
-    drawRoundRect(Color(0xFF7A4A29), Offset(bx - 4f, by - 4f), Size(boardW + 8f, boardH + 8f), CornerRadius(8f, 8f))
-    drawRoundRect(Color(0xFF2D3833), Offset(bx, by), Size(boardW, boardH), CornerRadius(5f, 5f))
-    // Chalk doodles of croissants & coffee lines
+private fun DrawScope.drawCenterMenuBoard(w: Float, h: Float, state: GameState, animTime: Float) {
+    val boardW = w * 0.098f
+    val boardH = h * 0.125f
+    val bx = w * 0.455f - boardW / 2f
+    val by = h * 0.225f
+    drawRoundRect(Color(0xFF7A4A29), Offset(bx - 4f, by - 4f), Size(boardW + 8f, boardH + 8f), CornerRadius(7f, 7f))
+    drawRoundRect(Color(0xFF2B3530), Offset(bx, by), Size(boardW, boardH), CornerRadius(4f, 4f))
     for (line in 0..3) {
         val ly = by + boardH * (0.24f + line * 0.18f)
-        drawLine(WarmCream.copy(alpha = 0.72f), Offset(bx + 8f, ly), Offset(bx + boardW - 8f - (line % 2) * 8f, ly), 2.5f, StrokeCap.Round)
+        drawLine(WarmCream.copy(alpha = 0.72f), Offset(bx + 7f, ly), Offset(bx + boardW - 7f - (line % 2) * 7f, ly), 2.2f, StrokeCap.Round)
     }
 
-    // Small wooden shelf holding decorative copper teapot & flour jars
-    val shelfY = h * 0.34f
-    drawRoundRect(Color(0xFF8C5832), Offset(w * 0.44f, shelfY), Size(w * 0.12f, 8f), CornerRadius(3f, 3f))
-    // Cute ceramic flour jar
-    drawRoundRect(WarmCream, Offset(w * 0.46f, shelfY - 18f), Size(14f, 18f), CornerRadius(4f, 4f))
-    drawRoundRect(Color(0xFFC96A42), Offset(w * 0.46f, shelfY - 21f), Size(14f, 5f), CornerRadius(2f, 2f))
-    // Copper kettle
-    drawCircle(Color(0xFFD67D49), 9f, Offset(w * 0.53f, shelfY - 9f))
+    // Wall shelf below menu board
+    val shelfY = h * 0.382f
+    drawRoundRect(Color(0xFF8C5832), Offset(w * 0.405f, shelfY), Size(w * 0.10f, 7f), CornerRadius(3f, 3f))
+    drawRoundRect(WarmCream, Offset(w * 0.418f, shelfY - 16f), Size(13f, 16f), CornerRadius(3.5f, 3.5f))
+    drawRoundRect(Color(0xFFC96A42), Offset(w * 0.418f, shelfY - 19f), Size(13f, 4.5f), CornerRadius(2f, 2f))
+    drawCircle(Color(0xFFD67D49), 8f, Offset(w * 0.482f, shelfY - 8f))
 
-    // Subtle animated glowing hearth crest if Oven Rush is active
     if (state.ovenRushRemainingSec > 0f) {
         val pulse = 0.55f + 0.45f * sin(animTime * 6f)
-        drawStarSparkle(Offset(w * 0.50f, by - 12f), 10f + pulse * 4f, Color(0xFFFFDE6B))
+        drawStarSparkle(Offset(w * 0.455f, by - 10f), 9f + pulse * 3.5f, Color(0xFFFFDE6B))
     }
 }
 
-private fun DrawScope.drawHearthFireplace(left: Float, top: Float, width: Float, height: Float, animTime: Float) {
-    // Warm terracotta brick fireplace hearth
-    drawRoundRect(Color(0xFFA9553B), Offset(left, top), Size(width, height), CornerRadius(8f, 8f))
-    drawRoundRect(StorybookInk, Offset(left, top), Size(width, height), CornerRadius(8f, 8f), Stroke(2.2f))
-    // Mantlepiece
-    drawRoundRect(Color(0xFF7B4B2A), Offset(left - 6f, top - 6f), Size(width + 12f, 11f), CornerRadius(4f, 4f))
-    // Recessed arched firebox
+private fun DrawScope.drawBrickFireplace(left: Float, top: Float, width: Float, height: Float, animTime: Float) {
+    drawRoundRect(Color(0xFFA9553B), Offset(left, top), Size(width, height), CornerRadius(7f, 7f))
+    drawRoundRect(StorybookInk, Offset(left, top), Size(width, height), CornerRadius(7f, 7f), Stroke(2f))
+    drawRoundRect(Color(0xFF7B4B2A), Offset(left - 5f, top - 5f), Size(width + 10f, 9f), CornerRadius(3.5f, 3.5f))
     val boxLeft = left + width * 0.18f
     val boxW = width * 0.64f
     val boxH = height * 0.66f
     val boxTop = top + height - boxH
-    drawArc(Color(0xFF2B1810), 180f, 180f, true, Offset(boxLeft, boxTop), Size(boxW, boxH * 1.4f))
-    drawRect(Color(0xFF2B1810), Offset(boxLeft, boxTop + boxH * 0.55f), Size(boxW, boxH * 0.45f))
+    drawArc(Color(0xFF2B1810), 180f, 180f, true, Offset(boxLeft, boxTop), Size(boxW, boxH * 1.35f))
+    drawRect(Color(0xFF2B1810), Offset(boxLeft, boxTop + boxH * 0.52f), Size(boxW, boxH * 0.48f))
 
-    // Dancing warm flames & glow
-    val flicker = sin(animTime * 11f) * 3.5f
+    val flicker = sin(animTime * 11f) * 3f
     val cx = left + width / 2f
-    val fireBaseY = top + height - 6f
-    drawCircle(Color(0xFFFF9638).copy(alpha = 0.30f), width * 0.45f, Offset(cx, fireBaseY - 10f))
+    val fireBaseY = top + height - 5f
+    drawCircle(Color(0xFFFF9638).copy(alpha = 0.28f), width * 0.45f, Offset(cx, fireBaseY - 9f))
     val outerFlame = Path().apply {
-        moveTo(cx - boxW * 0.30f, fireBaseY)
-        quadraticTo(cx - boxW * 0.25f, fireBaseY - 22f, cx + flicker * 0.4f, fireBaseY - 30f - abs(flicker))
-        quadraticTo(cx + boxW * 0.25f, fireBaseY - 22f, cx + boxW * 0.30f, fireBaseY)
+        moveTo(cx - boxW * 0.28f, fireBaseY)
+        quadraticTo(cx - boxW * 0.22f, fireBaseY - 19f, cx + flicker * 0.4f, fireBaseY - 26f - abs(flicker))
+        quadraticTo(cx + boxW * 0.22f, fireBaseY - 19f, cx + boxW * 0.28f, fireBaseY)
         close()
     }
     drawPath(outerFlame, Color(0xFFEB7B2D))
     val innerFlame = Path().apply {
-        moveTo(cx - boxW * 0.16f, fireBaseY)
-        quadraticTo(cx, fireBaseY - 22f + flicker * 0.5f, cx + boxW * 0.16f, fireBaseY)
+        moveTo(cx - boxW * 0.15f, fireBaseY)
+        quadraticTo(cx, fireBaseY - 19f + flicker * 0.5f, cx + boxW * 0.15f, fireBaseY)
         close()
     }
     drawPath(innerFlame, Color(0xFFFFDF73))
 }
 
-private fun DrawScope.drawVinylCorner(cx: Float, cy: Float, width: Float, animTime: Float) {
+private fun DrawScope.drawRecordPlayer(cx: Float, cy: Float, width: Float, animTime: Float) {
     val h = width * 0.72f
     drawRoundRect(Color(0xFF7B4B2A), Offset(cx - width / 2f, cy - h / 2f), Size(width, h), CornerRadius(6f, 6f))
-    drawRoundRect(StorybookInk, Offset(cx - width / 2f, cy - h / 2f), Size(width, h), CornerRadius(6f, 6f), Stroke(2f))
-    // Spinning dark vinyl record
-    val discR = width * 0.32f
+    drawRoundRect(StorybookInk, Offset(cx - width / 2f, cy - h / 2f), Size(width, h), CornerRadius(6f, 6f), Stroke(1.8f))
+    val discR = width * 0.31f
     val discC = Offset(cx - width * 0.08f, cy)
     drawCircle(Color(0xFF241D1B), discR, discC)
     drawCircle(Color(0xFFD96A42), discR * 0.36f, discC)
-    // Spinning specular glint
     val angle = animTime * 3.2f
     drawLine(
         Color.White.copy(alpha = 0.45f),
@@ -543,198 +521,221 @@ private fun DrawScope.drawVinylCorner(cx: Float, cy: Float, width: Float, animTi
         Offset(discC.x + cos(angle) * discR * 0.85f, discC.y + sin(angle) * discR * 0.85f),
         2f, StrokeCap.Round
     )
-    // Gently rising musical shimmer dot
     val notePhase = (animTime * 0.55f) % 1f
-    val ny = cy - h * 0.6f - notePhase * 28f
-    val nx = cx + sin(notePhase * PI.toFloat() * 2f) * 8f
-    drawCircle(Color(0xFFFFE599).copy(alpha = 1f - notePhase), 4.5f, Offset(nx, ny))
+    val ny = cy - h * 0.6f - notePhase * 24f
+    val nx = cx + sin(notePhase * PI.toFloat() * 2f) * 7f
+    drawCircle(Color(0xFFFFE599).copy(alpha = 1f - notePhase), 4f, Offset(nx, ny))
 }
 
-private fun DrawScope.drawCafeDoorway(w: Float, h: Float) {
-    val doorW = w * 0.105f
-    val doorH = h * 0.25f
-    val left = w * 0.895f
-    val top = h * 0.41f
-    drawRoundRect(Color(0xFF7A4A28), Offset(left, top), Size(doorW, doorH), CornerRadius(8f, 8f))
-    drawRoundRect(Color(0xFFD6E6EB).copy(alpha = 0.55f), Offset(left + 7f, top + 10f), Size(doorW - 14f, doorH * 0.46f), CornerRadius(4f, 4f))
-    drawRoundRect(StorybookInk, Offset(left, top), Size(doorW, doorH), CornerRadius(8f, 8f), Stroke(2.2f))
-    // Brass door knob & welcome bell
-    drawCircle(HoneyGold, 4.5f, Offset(left + 9f, top + doorH * 0.64f))
-    drawCircle(HoneyGold, 5f, Offset(left + doorW * 0.5f, top - 6f))
+private fun DrawScope.drawShopDoor(w: Float, h: Float, nightFactor: Float) {
+    val doorW = w * 0.118f
+    val doorH = h * 0.295f
+    val left = w * 0.865f
+    val top = h * 0.365f
+    // Outer door frame trim
+    drawRoundRect(Color(0xFF633A1F), Offset(left - 5f, top - 5f), Size(doorW + 10f, doorH + 5f), CornerRadius(10f, 10f))
+    // Door panel
+    drawRoundRect(Color(0xFF8B542F), Offset(left, top), Size(doorW, doorH), CornerRadius(7f, 7f))
+    // Paned upper window glass
+    val glassColor = lerp(Color(0xFFCDE3EC), Color(0xFF455372), nightFactor)
+    drawRoundRect(glassColor, Offset(left + 7f, top + 10f), Size(doorW - 14f, doorH * 0.42f), CornerRadius(4f, 4f))
+    drawLine(Color(0xFF8B542F), Offset(left + doorW / 2f, top + 10f), Offset(left + doorW / 2f, top + 10f + doorH * 0.42f), 3f)
+    drawLine(Color(0xFF8B542F), Offset(left + 7f, top + 10f + doorH * 0.21f), Offset(left + doorW - 7f, top + 10f + doorH * 0.21f), 3f)
+    // Lower inset door panel
+    drawRoundRect(Color(0xFF764525), Offset(left + 8f, top + doorH * 0.58f), Size(doorW - 16f, doorH * 0.34f), CornerRadius(4f, 4f))
+    drawRoundRect(StorybookInk, Offset(left, top), Size(doorW, doorH), CornerRadius(7f, 7f), Stroke(2f))
+    // Brass handle & welcome bell
+    drawCircle(HoneyGold, 4.2f, Offset(left + 9f, top + doorH * 0.55f))
+    drawCircle(HoneyGold, 4.5f, Offset(left + doorW * 0.5f, top - 9f))
+    // Small floor doormat right inside doorway
+    drawRoundRect(Color(0xFFB58654), Offset(left - 6f, top + doorH + 4f), Size(doorW + 10f, 11f), CornerRadius(4f, 4f))
 }
 
-private fun DrawScope.drawCeilingBeamsAndLights(
+private fun DrawScope.drawCeilingAndLights(
     w: Float,
     h: Float,
     nightFactor: Float,
     hasFairyLights: Boolean,
     animTime: Float
 ) {
-    // Warm timber ceiling beam
-    drawRect(Color(0xFF6B3E21), Offset.Zero, Size(w, h * 0.085f))
-    drawLine(StorybookInk, Offset(0f, h * 0.085f), Offset(w, h * 0.085f), 2.5f)
+    // Timber top header soffit (frames the floating top HUD cleanly!)
+    val soffitH = h * 0.155f
+    drawRect(
+        brush = Brush.verticalGradient(listOf(Color(0xFF56321B), Color(0xFF6B3E21)), 0f, soffitH),
+        topLeft = Offset.Zero,
+        size = Size(w, soffitH)
+    )
+    drawRect(Color(0xFF8C5630), Offset(0f, soffitH - 6f), Size(w, 6f))
+    drawLine(StorybookInk, Offset(0f, soffitH), Offset(w, soffitH), 2.2f)
 
-    // Two cozy warm pendant lamps
-    val glowAlpha = 0.16f + nightFactor * 0.30f
-    for (lx in listOf(w * 0.29f, w * 0.71f)) {
-        drawLine(StorybookInk, Offset(lx, h * 0.085f), Offset(lx, h * 0.145f), 2.5f)
-        // Soft radial pool of amber light
+    // Two warm brass pendant lamps hanging down cleanly between windows & rafters
+    val glowAlpha = 0.14f + nightFactor * 0.30f
+    for (lx in listOf(w * 0.235f, w * 0.675f)) {
+        drawLine(StorybookInk, Offset(lx, soffitH), Offset(lx, soffitH + h * 0.032f), 2.2f)
         drawCircle(
             brush = Brush.radialGradient(
                 listOf(Color(0xFFFFDF8E).copy(alpha = glowAlpha), Color.Transparent),
-                center = Offset(lx, h * 0.17f),
-                radius = w * 0.18f
+                center = Offset(lx, soffitH + h * 0.055f),
+                radius = w * 0.16f
             ),
-            radius = w * 0.18f,
-            center = Offset(lx, h * 0.17f)
+            radius = w * 0.16f,
+            center = Offset(lx, soffitH + h * 0.055f)
         )
-        // Terracotta dome lamp shade
-        drawArc(Color(0xFFC96A42), 180f, 180f, true, Offset(lx - 18f, h * 0.14f), Size(36f, 24f))
-        drawArc(StorybookInk, 180f, 180f, true, Offset(lx - 18f, h * 0.14f), Size(36f, 24f), style = Stroke(2f))
-        drawCircle(Color(0xFFFFF0B8), 5f, Offset(lx, h * 0.165f))
+        drawArc(Color(0xFFC85D37), 180f, 180f, true, Offset(lx - 15f, soffitH + h * 0.025f), Size(30f, 20f))
+        drawArc(StorybookInk, 180f, 180f, true, Offset(lx - 15f, soffitH + h * 0.025f), Size(30f, 20f), style = Stroke(1.8f))
+        drawCircle(Color(0xFFFFF0B8), 4.2f, Offset(lx, soffitH + h * 0.048f))
     }
 
-    // Unlockable draped fairy string lights!
     if (hasFairyLights) {
-        val swag1 = Path().apply {
-            moveTo(0f, h * 0.09f)
-            quadraticTo(w * 0.25f, h * 0.165f, w * 0.50f, h * 0.095f)
-            quadraticTo(w * 0.75f, h * 0.165f, w, h * 0.09f)
+        val swag = Path().apply {
+            moveTo(0f, soffitH + 2f)
+            quadraticTo(w * 0.25f, soffitH + h * 0.058f, w * 0.50f, soffitH + 4f)
+            quadraticTo(w * 0.75f, soffitH + h * 0.058f, w, soffitH + 2f)
         }
-        drawPath(swag1, StorybookInk.copy(alpha = 0.65f), style = Stroke(2f))
+        drawPath(swag, StorybookInk.copy(alpha = 0.55f), style = Stroke(1.8f))
         val bulbCount = 11
         for (i in 1 until bulbCount) {
             val t = i.toFloat() / bulbCount
             val bx = w * t
             val localT = if (t <= 0.5f) t * 2f else (t - 0.5f) * 2f
             val sag = 4f * localT * (1f - localT)
-            val by = h * 0.092f + sag * h * 0.038f
+            val by = soffitH + 4f + sag * h * 0.028f
             val shimmer = 0.72f + 0.28f * sin(animTime * 2.8f + i * 0.9f)
-            drawCircle(Color(0xFFFFD86B).copy(alpha = (0.30f + nightFactor * 0.35f) * shimmer), 14f, Offset(bx, by))
-            drawCircle(Color(0xFFFFF2B8), 4.5f, Offset(bx, by))
+            drawCircle(Color(0xFFFFD86B).copy(alpha = (0.30f + nightFactor * 0.35f) * shimmer), 13f, Offset(bx, by))
+            drawCircle(Color(0xFFFFF2B8), 4f, Offset(bx, by))
         }
     }
 }
 
-private fun DrawScope.drawBakeryFloor(w: Float, h: Float, nightFactor: Float) {
-    val floorTop = h * 0.64f
+private fun DrawScope.drawWoodFloorAndRug(w: Float, h: Float, nightFactor: Float) {
+    val floorTop = h * 0.655f
     val floorH = h - floorTop
-    val tileLight = lerp(Color(0xFFE7CAA2), Color(0xFFBC9670), nightFactor * 0.55f)
-    val tileDark = lerp(Color(0xFFD6B284), Color(0xFFA67F5A), nightFactor * 0.55f)
+    val plankLight = lerp(Color(0xFFE7CEAD), Color(0xFFBA9772), nightFactor * 0.55f)
+    val plankDark = lerp(Color(0xFFDCBE96), Color(0xFFAE8862), nightFactor * 0.55f)
 
-    drawRect(tileLight, Offset(0f, floorTop), Size(w, floorH))
+    drawRect(plankLight, Offset(0f, floorTop), Size(w, floorH))
 
-    // Warm subtle checkered tile floor
-    val cols = 10
-    val rows = 5
-    val cellW = w / cols
-    val cellH = floorH / rows
-    for (r in 0 until rows) {
-        for (c in 0 until cols) {
-            if ((r + c) % 2 == 0) {
-                drawRect(tileDark.copy(alpha = 0.45f), Offset(c * cellW, floorTop + r * cellH), Size(cellW, cellH))
-            }
+    // Horizontal warm oak floorboards
+    val plankRows = 7
+    val rowH = floorH / plankRows
+    for (r in 0 until plankRows) {
+        val y = floorTop + r * rowH
+        if (r % 2 == 1) {
+            drawRect(plankDark.copy(alpha = 0.5f), Offset(0f, y), Size(w, rowH))
+        }
+        drawLine(StorybookInk.copy(alpha = 0.10f), Offset(0f, y), Offset(w, y), 1.5f)
+        // Staggered vertical plank seams
+        val offset = if (r % 2 == 0) w * 0.14f else w * 0.04f
+        for (s in 0..3) {
+            val sx = offset + s * (w * 0.28f)
+            if (sx < w) drawLine(StorybookInk.copy(alpha = 0.09f), Offset(sx, y), Offset(sx, y + rowH), 1.4f)
         }
     }
-    // Baseboard shadow
+
+    // Woven center runner rug grounding the dining area
+    val rugW = w * 0.68f
+    val rugH = floorH * 0.56f
+    val rugLeft = (w - rugW) / 2f
+    val rugTop = floorTop + floorH * 0.24f
+    drawRoundRect(
+        color = lerp(Color(0xFFD69F72), Color(0xFFA6734D), nightFactor * 0.5f).copy(alpha = 0.62f),
+        topLeft = Offset(rugLeft, rugTop),
+        size = Size(rugW, rugH),
+        cornerRadius = CornerRadius(24f, 24f)
+    )
+    drawRoundRect(
+        color = WarmCream.copy(alpha = 0.42f),
+        topLeft = Offset(rugLeft + 10f, rugTop + 8f),
+        size = Size(rugW - 20f, rugH - 16f),
+        cornerRadius = CornerRadius(18f, 18f),
+        style = Stroke(2.2f)
+    )
+
+    // Soft baseboard & counter ambient floor shadow
     drawRect(
-        brush = Brush.verticalGradient(listOf(StorybookInk.copy(alpha = 0.22f), Color.Transparent), floorTop, floorTop + 26f),
+        brush = Brush.verticalGradient(listOf(StorybookInk.copy(alpha = 0.22f), Color.Transparent), floorTop, floorTop + 22f),
         topLeft = Offset(0f, floorTop),
-        size = Size(w, 26f)
+        size = Size(w, 22f)
     )
 }
 
-private fun DrawScope.drawBakeryCounterAndStations(
+private fun DrawScope.drawCounterAndStations(
     w: Float,
     h: Float,
     state: GameState,
     animTime: Float,
     badgePaint: Paint
 ) {
-    val counterLeft = w * 0.06f
-    val counterRight = w * 0.86f
-    val counterTop = h * 0.54f
-    val counterH = h * 0.135f
+    val counterLeft = w * 0.055f
+    val counterRight = w * 0.83f
+    val counterTop = h * 0.555f
+    val counterH = h * 0.128f
     val counterW = counterRight - counterLeft
 
-    // Main wood shop counter body
+    // Floor contact shadow under counter
     drawRoundRect(
-        color = Color(0xFF9C6238),
-        topLeft = Offset(counterLeft, counterTop),
-        size = Size(counterW, counterH),
-        cornerRadius = CornerRadius(12f, 12f)
-    )
-    // Decorative front inset panels
-    for (p in 0..2) {
-        val px = counterLeft + 14f + p * ((counterW - 28f) / 3f)
-        val pw = ((counterW - 28f) / 3f) - 10f
-        drawRoundRect(
-            color = Color(0xFF87512C),
-            topLeft = Offset(px, counterTop + 18f),
-            size = Size(pw, counterH - 28f),
-            cornerRadius = CornerRadius(6f, 6f)
-        )
-    }
-    // Cream marble & oak countertop lip
-    drawRoundRect(
-        color = WarmCream,
-        topLeft = Offset(counterLeft - 6f, counterTop - 5f),
-        size = Size(counterW + 12f, 15f),
-        cornerRadius = CornerRadius(7f, 7f)
-    )
-    drawRoundRect(
-        color = StorybookInk,
-        topLeft = Offset(counterLeft, counterTop),
-        size = Size(counterW, counterH),
-        cornerRadius = CornerRadius(12f, 12f),
-        style = Stroke(2.4f)
-    )
-    drawRoundRect(
-        color = StorybookInk,
-        topLeft = Offset(counterLeft - 6f, counterTop - 5f),
-        size = Size(counterW + 12f, 15f),
-        cornerRadius = CornerRadius(7f, 7f),
-        style = Stroke(2.2f)
+        color = StorybookInk.copy(alpha = 0.16f),
+        topLeft = Offset(counterLeft + 4f, counterTop + counterH - 6f),
+        size = Size(counterW - 4f, 14f),
+        cornerRadius = CornerRadius(8f, 8f)
     )
 
-    // --- LEFT STATION: STONE BRICK OVEN (interactive tappable!) ---
-    val ovenBounce = 1f + sin(state.ovenStation.tapBounce * PI.toFloat()) * 0.09f
+    // Main oak counter cabinet
+    drawRoundRect(Color(0xFF9C6238), Offset(counterLeft, counterTop), Size(counterW, counterH), CornerRadius(11f, 11f))
+    for (p in 0..2) {
+        val px = counterLeft + 12f + p * ((counterW - 24f) / 3f)
+        val pw = ((counterW - 24f) / 3f) - 8f
+        drawRoundRect(Color(0xFF87512C), Offset(px, counterTop + 16f), Size(pw, counterH - 26f), CornerRadius(6f, 6f))
+        drawRoundRect(Color(0xFFB37648).copy(alpha = 0.35f), Offset(px + 3f, counterTop + 19f), Size(pw - 6f, counterH - 32f), CornerRadius(4f, 4f), Stroke(1.4f))
+    }
+    // Marble & cream countertop slab with subtle overhang lip
+    drawRoundRect(WarmCream, Offset(counterLeft - 6f, counterTop - 5f), Size(counterW + 12f, 14f), CornerRadius(6f, 6f))
+    drawLine(Color(0xFFDDCBB2), Offset(counterLeft - 4f, counterTop + 5f), Offset(counterRight + 4f, counterTop + 5f), 2.5f)
+    drawRoundRect(StorybookInk, Offset(counterLeft, counterTop), Size(counterW, counterH), CornerRadius(11f, 11f), Stroke(2.2f))
+    drawRoundRect(StorybookInk, Offset(counterLeft - 6f, counterTop - 5f), Size(counterW + 12f, 14f), CornerRadius(6f, 6f), Stroke(2f))
+
+    // --- LEFT STATION: ARTISAN BRICK OVEN ---
+    val ovenBounce = 1f + sin(state.ovenStation.tapBounce * PI.toFloat()) * 0.08f
     val ovenCx = w * 0.19f
-    val ovenBaseY = counterTop - 3f
-    val ovenW = w * 0.21f * ovenBounce
-    val ovenH = h * 0.14f * ovenBounce
+    val ovenBaseY = counterTop - 4f
+    val ovenW = w * 0.215f * ovenBounce
+    val ovenH = h * 0.125f * ovenBounce
     val hasCopperHood = DecorId.COPPER_OVEN_HOOD in state.ownedDecor
 
     // Chimney / Copper Hood
     if (hasCopperHood) {
         val hood = Path().apply {
-            moveTo(ovenCx - ovenW * 0.24f, ovenBaseY - ovenH * 1.38f)
-            lineTo(ovenCx + ovenW * 0.24f, ovenBaseY - ovenH * 1.38f)
-            lineTo(ovenCx + ovenW * 0.46f, ovenBaseY - ovenH * 0.85f)
-            lineTo(ovenCx - ovenW * 0.46f, ovenBaseY - ovenH * 0.85f)
+            moveTo(ovenCx - ovenW * 0.22f, ovenBaseY - ovenH * 1.30f)
+            lineTo(ovenCx + ovenW * 0.22f, ovenBaseY - ovenH * 1.30f)
+            lineTo(ovenCx + ovenW * 0.44f, ovenBaseY - ovenH * 0.84f)
+            lineTo(ovenCx - ovenW * 0.44f, ovenBaseY - ovenH * 0.84f)
             close()
         }
-        drawPath(hood, Color(0xFFD67B46))
-        drawPath(hood, StorybookInk, style = Stroke(2.2f, join = StrokeJoin.Round))
+        drawPath(hood, Color(0xFFD47642))
+        drawLine(Color(0xFFFFCFA0).copy(alpha = 0.55f), Offset(ovenCx - ovenW * 0.12f, ovenBaseY - ovenH * 1.24f), Offset(ovenCx - ovenW * 0.24f, ovenBaseY - ovenH * 0.90f), 4f, StrokeCap.Round)
+        drawPath(hood, StorybookInk, style = Stroke(2f, join = StrokeJoin.Round))
     } else {
-        drawRect(Color(0xFFB7997B), Offset(ovenCx - ovenW * 0.16f, ovenBaseY - ovenH * 1.24f), Size(ovenW * 0.32f, ovenH * 0.35f))
+        drawRoundRect(Color(0xFFB38E6B), Offset(ovenCx - ovenW * 0.14f, ovenBaseY - ovenH * 1.18f), Size(ovenW * 0.28f, ovenH * 0.28f), CornerRadius(3f, 3f))
+        drawRoundRect(StorybookInk, Offset(ovenCx - ovenW * 0.14f, ovenBaseY - ovenH * 1.18f), Size(ovenW * 0.28f, ovenH * 0.28f), CornerRadius(3f, 3f), Stroke(1.8f))
     }
 
-    // Rounded stone dome body
-    val domeColor = if (hasCopperHood) Color(0xFFCD7A4B) else Color(0xFFC9A682)
+    // Brick dome body with subtle stone arch rim
+    val domeColor = if (hasCopperHood) Color(0xFFCC7848) else Color(0xFFCFA984)
     drawArc(domeColor, 180f, 180f, true, Offset(ovenCx - ovenW / 2f, ovenBaseY - ovenH), Size(ovenW, ovenH * 2f))
-    drawArc(StorybookInk, 180f, 180f, true, Offset(ovenCx - ovenW / 2f, ovenBaseY - ovenH), Size(ovenW, ovenH * 2f), style = Stroke(2.5f))
+    // Decorative stone bricks along arch rim
+    drawArc(Color(0xFFB4855D), 180f, 180f, false, Offset(ovenCx - ovenW * 0.36f, ovenBaseY - ovenH * 0.72f), Size(ovenW * 0.72f, ovenH * 1.44f), style = Stroke(7f))
+    drawArc(StorybookInk, 180f, 180f, true, Offset(ovenCx - ovenW / 2f, ovenBaseY - ovenH), Size(ovenW, ovenH * 2f), style = Stroke(2.2f))
 
-    // Glowing hearth firebox opening
+    // Warm firebox opening + dancing embers
     val emberGlow = 0.80f + 0.20f * sin(animTime * 7f)
-    drawArc(Color(0xFF3E1F14), 180f, 180f, true, Offset(ovenCx - ovenW * 0.30f, ovenBaseY - ovenH * 0.56f), Size(ovenW * 0.60f, ovenH * 1.12f))
+    drawArc(Color(0xFF3A1D12), 180f, 180f, true, Offset(ovenCx - ovenW * 0.30f, ovenBaseY - ovenH * 0.56f), Size(ovenW * 0.60f, ovenH * 1.12f))
     drawArc(Color(0xFFF28E36).copy(alpha = emberGlow), 180f, 180f, true, Offset(ovenCx - ovenW * 0.22f, ovenBaseY - ovenH * 0.38f), Size(ovenW * 0.44f, ovenH * 0.76f))
     drawArc(Color(0xFFFFDE73), 180f, 180f, true, Offset(ovenCx - ovenW * 0.12f, ovenBaseY - ovenH * 0.20f), Size(ovenW * 0.24f, ovenH * 0.40f))
 
-    // Oven active progress ring + stock badge
+    // Oven station badge placed cleanly ON THE COUNTER FRONT (zero overlap with windows!)
     drawStationBadge(
-        center = Offset(ovenCx, ovenBaseY - ovenH - 16f),
-        radius = (w * 0.046f).coerceIn(22f, 36f),
+        center = Offset(ovenCx, counterTop + counterH * 0.52f),
+        radius = (w * 0.044f).coerceIn(22f, 34f),
         recipe = state.ovenStation.activeRecipe,
         progress = state.ovenStation.progress,
         stock = state.ovenStation.readyStock,
@@ -743,80 +744,73 @@ private fun DrawScope.drawBakeryCounterAndStations(
         badgePaint = badgePaint
     )
 
-    // --- CENTER: GLASS PASTRY DISPLAY CASE ---
-    val caseCx = w * 0.47f
-    val caseW = w * 0.22f
-    val caseH = h * 0.088f
-    drawRoundRect(
-        color = Color(0xFFE9F4F6).copy(alpha = 0.42f),
-        topLeft = Offset(caseCx - caseW / 2f, counterTop - caseH - 3f),
-        size = Size(caseW, caseH),
-        cornerRadius = CornerRadius(14f, 14f)
-    )
-    drawRoundRect(
-        color = StorybookInk.copy(alpha = 0.55f),
-        topLeft = Offset(caseCx - caseW / 2f, counterTop - caseH - 3f),
-        size = Size(caseW, caseH),
-        cornerRadius = CornerRadius(14f, 14f),
-        style = Stroke(2f)
-    )
-    // Display up to 3 unlocked recipes right inside the glass pastry case!
+    // --- CENTER: ANGLED GLASS PASTRY SHOWCASE ---
+    val caseCx = w * 0.455f
+    val caseW = w * 0.23f
+    val caseH = h * 0.092f
+    // Wooden tray base
+    drawRoundRect(Color(0xFF8C552E), Offset(caseCx - caseW / 2f, counterTop - 12f), Size(caseW, 9f), CornerRadius(4f, 4f))
+    // Glass display case with soft sheen
+    drawRoundRect(Color(0xFFEAF5F7).copy(alpha = 0.48f), Offset(caseCx - caseW / 2f, counterTop - caseH - 4f), Size(caseW, caseH), CornerRadius(12f, 12f))
+    drawLine(Color.White.copy(alpha = 0.50f), Offset(caseCx - caseW * 0.38f, counterTop - caseH + 5f), Offset(caseCx - caseW * 0.18f, counterTop - 16f), 4f, StrokeCap.Round)
+    drawRoundRect(StorybookInk.copy(alpha = 0.58f), Offset(caseCx - caseW / 2f, counterTop - caseH - 4f), Size(caseW, caseH), CornerRadius(12f, 12f), Stroke(1.9f))
+    // Showcase unlocked pastries inside the display
     val showcase = BakeryEconomy.unlockedRecipes(state).takeLast(3)
     showcase.forEachIndexed { idx, rec ->
         val slotX = caseCx - caseW * 0.30f + idx * (caseW * 0.30f)
-        drawRecipeArt(rec, Offset(slotX, counterTop - caseH * 0.40f), w * 0.025f, animTime)
+        drawRecipeArt(rec, Offset(slotX, counterTop - caseH * 0.38f), w * 0.026f, animTime)
     }
 
-    // --- RIGHT STATION: ESPRESSO & POUR-OVER COFFEE BAR (interactive tappable!) ---
-    val espBounce = 1f + sin(state.espressoStation.tapBounce * PI.toFloat()) * 0.09f
-    val espCx = w * 0.72f
-    val espW = w * 0.16f * espBounce
-    val espH = h * 0.115f * espBounce
-    // Brass & sage-enamel artisan espresso machine
-    drawRoundRect(
-        color = Color(0xFF5D7C62),
-        topLeft = Offset(espCx - espW / 2f, counterTop - espH - 4f),
-        size = Size(espW, espH),
-        cornerRadius = CornerRadius(10f, 10f)
-    )
-    drawRoundRect(
-        color = Color(0xFFD99A4E),
-        topLeft = Offset(espCx - espW * 0.46f, counterTop - espH - 4f),
-        size = Size(espW * 0.92f, espH * 0.28f),
-        cornerRadius = CornerRadius(8f, 8f)
-    )
-    drawRoundRect(
-        color = Color(0xFF3E271C),
-        topLeft = Offset(espCx - espW * 0.34f, counterTop - espH * 0.56f),
-        size = Size(espW * 0.68f, espH * 0.46f),
-        cornerRadius = CornerRadius(5f, 5f)
-    )
-    // Little steaming white mug under the brew head
-    drawRoundRect(
-        color = WarmCream,
-        topLeft = Offset(espCx - espW * 0.14f, counterTop - espH * 0.34f),
-        size = Size(espW * 0.28f, espH * 0.26f),
-        cornerRadius = CornerRadius(4f, 4f)
-    )
-    // Espresso steam wisps
-    val sway = sin(animTime * 3.2f) * 5f
-    drawLine(
-        WarmCream.copy(alpha = 0.72f),
-        Offset(espCx + espW * 0.26f, counterTop - espH - 6f),
-        Offset(espCx + espW * 0.26f + sway, counterTop - espH - 24f),
-        3f, StrokeCap.Round
-    )
-    drawRoundRect(
-        color = StorybookInk,
-        topLeft = Offset(espCx - espW / 2f, counterTop - espH - 4f),
-        size = Size(espW, espH),
-        cornerRadius = CornerRadius(10f, 10f),
-        style = Stroke(2.4f)
-    )
+    // --- RIGHT STATION: ARTISAN ESPRESSO MACHINE ---
+    val espBounce = 1f + sin(state.espressoStation.tapBounce * PI.toFloat()) * 0.08f
+    val espCx = w * 0.70f
+    val espW = w * 0.175f * espBounce
+    val espH = h * 0.105f * espBounce
+    val espLeft = espCx - espW / 2f
+    val espTop = counterTop - espH - 4f
 
+    // Bean hopper on top-left
+    val hopper = Path().apply {
+        moveTo(espLeft + espW * 0.10f, espTop - 14f)
+        lineTo(espLeft + espW * 0.36f, espTop - 14f)
+        lineTo(espLeft + espW * 0.30f, espTop)
+        lineTo(espLeft + espW * 0.16f, espTop)
+        close()
+    }
+    drawPath(hopper, Color(0xFF5D3A24))
+    drawPath(hopper, StorybookInk, style = Stroke(1.6f, join = StrokeJoin.Round))
+
+    // Stacked ceramic mugs on top-right cup warmer
+    drawRoundRect(WarmCream, Offset(espLeft + espW * 0.58f, espTop - 11f), Size(espW * 0.16f, 11f), CornerRadius(3f, 3f))
+    drawRoundRect(StorybookInk, Offset(espLeft + espW * 0.58f, espTop - 11f), Size(espW * 0.16f, 11f), CornerRadius(3f, 3f), Stroke(1.5f))
+    drawRoundRect(Color(0xFFD9A673), Offset(espLeft + espW * 0.76f, espTop - 10f), Size(espW * 0.14f, 10f), CornerRadius(3f, 3f))
+    drawRoundRect(StorybookInk, Offset(espLeft + espW * 0.76f, espTop - 10f), Size(espW * 0.14f, 10f), CornerRadius(3f, 3f), Stroke(1.5f))
+
+    // Main sage-enamel & brass body
+    drawRoundRect(Color(0xFF557A5E), Offset(espLeft, espTop), Size(espW, espH), CornerRadius(10f, 10f))
+    // Brass crown header & pressure gauge dial
+    drawRoundRect(Color(0xFFD89A4E), Offset(espLeft + 3f, espTop + 2f), Size(espW - 6f, espH * 0.30f), CornerRadius(7f, 7f))
+    drawCircle(WarmCream, espH * 0.10f, Offset(espLeft + espW * 0.22f, espTop + espH * 0.17f))
+    drawCircle(StorybookInk, espH * 0.10f, Offset(espLeft + espW * 0.22f, espTop + espH * 0.17f), style = Stroke(1.4f))
+
+    // Brew alcove + chrome drip grate
+    drawRoundRect(Color(0xFF352218), Offset(espLeft + espW * 0.14f, espTop + espH * 0.36f), Size(espW * 0.72f, espH * 0.50f), CornerRadius(5f, 5f))
+    // Portafilter handle + spout
+    drawRect(Color(0xFFC4C8C6), Offset(espCx - espW * 0.14f, espTop + espH * 0.36f), Size(espW * 0.28f, espH * 0.10f))
+    drawLine(StorybookInk, Offset(espCx + espW * 0.10f, espTop + espH * 0.42f), Offset(espCx + espW * 0.34f, espTop + espH * 0.50f), 4f, StrokeCap.Round)
+    // Steaming ceramic cup under spout
+    drawRoundRect(WarmCream, Offset(espCx - espW * 0.12f, espTop + espH * 0.58f), Size(espW * 0.24f, espH * 0.26f), CornerRadius(4f, 4f))
+    // Steam wand curl
+    val sway = sin(animTime * 3.2f) * 4f
+    drawLine(WarmCream.copy(alpha = 0.75f), Offset(espLeft + espW * 0.84f, espTop - 12f), Offset(espLeft + espW * 0.84f + sway, espTop - 28f), 2.8f, StrokeCap.Round)
+    // Chrome base tray
+    drawRoundRect(Color(0xFFD0C5B4), Offset(espLeft + 4f, espTop + espH - 7f), Size(espW - 8f, 7f), CornerRadius(3f, 3f))
+    drawRoundRect(StorybookInk, Offset(espLeft, espTop), Size(espW, espH), CornerRadius(10f, 10f), Stroke(2.2f))
+
+    // Espresso station badge cleanly on counter front
     drawStationBadge(
-        center = Offset(espCx, counterTop - espH - 22f),
-        radius = (w * 0.046f).coerceIn(22f, 36f),
+        center = Offset(espCx, counterTop + counterH * 0.52f),
+        radius = (w * 0.044f).coerceIn(22f, 34f),
         recipe = state.espressoStation.activeRecipe,
         progress = state.espressoStation.progress,
         stock = state.espressoStation.readyStock,
@@ -836,12 +830,10 @@ private fun DrawScope.drawStationBadge(
     animTime: Float,
     badgePaint: Paint
 ) {
-    // Cream circular medallion
-    drawCircle(WarmCream.copy(alpha = 0.96f), radius, center)
-    // Background progress track
-    drawCircle(Color(0xFFE5D2B5), radius, center, style = Stroke(5.5f))
-    // Active progress arc
-    val arcColor = if (stock >= maxStock) Color(0xFF6B995C) else HoneyGold
+    drawCircle(StorybookInk.copy(alpha = 0.18f), radius + 2f, Offset(center.x, center.y + 3f))
+    drawCircle(WarmCream, radius, center)
+    drawCircle(Color(0xFFE5D4BC), radius, center, style = Stroke(5f))
+    val arcColor = if (stock >= maxStock) Color(0xFF4F7E4D) else HoneyGold
     drawArc(
         color = arcColor,
         startAngle = -90f,
@@ -849,42 +841,52 @@ private fun DrawScope.drawStationBadge(
         useCenter = false,
         topLeft = Offset(center.x - radius, center.y - radius),
         size = Size(radius * 2f, radius * 2f),
-        style = Stroke(5.5f, cap = StrokeCap.Round)
+        style = Stroke(5f, cap = StrokeCap.Round)
     )
     drawRecipeArt(recipe, center, radius * 0.62f, animTime)
 
-    // Small stock pill at bottom-right of medallion
-    val pillCenter = Offset(center.x + radius * 0.72f, center.y + radius * 0.68f)
-    drawCircle(if (stock > 0) HoneyGold else Color(0xFFD5C1A5), radius * 0.40f, pillCenter)
-    drawCircle(StorybookInk, radius * 0.40f, pillCenter, style = Stroke(1.8f))
+    val pillCenter = Offset(center.x + radius * 0.74f, center.y + radius * 0.68f)
+    drawCircle(if (stock > 0) HoneyGold else Color(0xFFD7C6AF), radius * 0.40f, pillCenter)
+    drawCircle(StorybookInk, radius * 0.40f, pillCenter, style = Stroke(1.7f))
     badgePaint.textSize = radius * 0.56f
-    drawContext.canvas.nativeCanvas.drawText(
-        "$stock",
-        pillCenter.x,
-        pillCenter.y + radius * 0.20f,
-        badgePaint
+    drawContext.canvas.nativeCanvas.drawText("$stock", pillCenter.x, pillCenter.y + radius * 0.20f, badgePaint)
+}
+
+private fun DrawScope.drawTableSet(seatCenter: Offset, radius: Float, isBooth: Boolean) {
+    // Cozy curved wooden chair behind the guest
+    val chairTop = seatCenter.y - radius * 0.36f
+    drawRoundRect(
+        color = if (isBooth) Color(0xFFAA4E39) else Color(0xFF8B542F),
+        topLeft = Offset(seatCenter.x - radius * 0.54f, chairTop),
+        size = Size(radius * 1.08f, radius * 0.72f),
+        cornerRadius = CornerRadius(12f, 12f)
     )
+    drawRoundRect(
+        color = StorybookInk,
+        topLeft = Offset(seatCenter.x - radius * 0.54f, chairTop),
+        size = Size(radius * 1.08f, radius * 0.72f),
+        cornerRadius = CornerRadius(12f, 12f),
+        style = Stroke(1.8f)
+    )
+
+    // Table positioned slightly in front of guest's lap
+    val tableCenter = Offset(seatCenter.x, seatCenter.y + radius * 0.56f)
+    drawOval(StorybookInk.copy(alpha = 0.16f), Offset(tableCenter.x - radius * 0.96f, tableCenter.y + radius * 0.40f), Size(radius * 1.92f, radius * 0.38f))
+    // Pedestal base
+    drawRoundRect(Color(0xFF6B3E21), Offset(tableCenter.x - radius * 0.11f, tableCenter.y + radius * 0.04f), Size(radius * 0.22f, radius * 0.54f), CornerRadius(4f, 4f))
+    drawOval(Color(0xFF6B3E21), Offset(tableCenter.x - radius * 0.40f, tableCenter.y + radius * 0.46f), Size(radius * 0.80f, radius * 0.20f))
+
+    // Table surface
+    val woodTop = if (isBooth) Color(0xFFC26444) else Color(0xFFBE7F49)
+    drawOval(woodTop, Offset(tableCenter.x - radius, tableCenter.y - radius * 0.34f), Size(radius * 2f, radius * 0.68f))
+    drawOval(WarmCream.copy(alpha = 0.88f), Offset(tableCenter.x - radius * 0.44f, tableCenter.y - radius * 0.15f), Size(radius * 0.88f, radius * 0.30f))
+    drawOval(StorybookInk, Offset(tableCenter.x - radius, tableCenter.y - radius * 0.34f), Size(radius * 2f, radius * 0.68f), style = Stroke(2f))
 }
 
-private fun DrawScope.drawDiningTable(center: Offset, radius: Float, isPlushBooth: Boolean) {
-    // Floor shadow
-    drawOval(StorybookInk.copy(alpha = 0.16f), Offset(center.x - radius * 0.92f, center.y + radius * 0.46f), Size(radius * 1.84f, radius * 0.42f))
-    // Pedestal leg
-    drawRoundRect(Color(0xFF6B3E21), Offset(center.x - radius * 0.12f, center.y + radius * 0.04f), Size(radius * 0.24f, radius * 0.64f), CornerRadius(4f, 4f))
-    drawOval(Color(0xFF6B3E21), Offset(center.x - radius * 0.42f, center.y + radius * 0.54f), Size(radius * 0.84f, radius * 0.22f))
-
-    // Table top
-    val woodTop = if (isPlushBooth) Color(0xFFC46B48) else Color(0xFFBC7D47)
-    drawOval(woodTop, Offset(center.x - radius, center.y - radius * 0.36f), Size(radius * 2f, radius * 0.74f))
-    // Cream lace doily / cozy napkin in center
-    drawOval(WarmCream.copy(alpha = 0.85f), Offset(center.x - radius * 0.46f, center.y - radius * 0.16f), Size(radius * 0.92f, radius * 0.32f))
-    drawOval(StorybookInk, Offset(center.x - radius, center.y - radius * 0.36f), Size(radius * 2f, radius * 0.74f), style = Stroke(2.2f))
-}
-
-private fun DrawScope.drawGuestWithOrder(w: Float, h: Float, guest: CafeGuest, animTime: Float) {
+private fun DrawScope.drawGuestAndOrder(w: Float, h: Float, guest: CafeGuest, animTime: Float) {
     val gx = w * guest.x
     val gy = h * guest.y
-    val critterScale = (w * 0.056f).coerceIn(24f, 42f)
+    val critterScale = (w * 0.068f).coerceIn(30f, 48f)
 
     drawRegularCritter(
         regular = guest.regularId,
@@ -895,27 +897,24 @@ private fun DrawScope.drawGuestWithOrder(w: Float, h: Float, guest: CafeGuest, a
         walking = guest.stage == GuestStage.ENTERING || guest.stage == GuestStage.LEAVING
     )
 
-    // When eating, display their cozy treat right on the table in front of them!
     if (guest.stage == GuestStage.EATING) {
-        drawRecipeArt(guest.wantedRecipe, Offset(gx, gy + critterScale * 0.92f), critterScale * 0.44f, animTime)
+        drawRecipeArt(guest.wantedRecipe, Offset(gx, gy + critterScale * 0.78f), critterScale * 0.42f, animTime)
         val heartFloat = sin(animTime * 4f + guest.id) * 4f
-        drawHeartIcon(Offset(gx + critterScale * 0.56f, gy - critterScale * 0.82f + heartFloat), critterScale * 0.22f)
+        drawHeartIcon(Offset(gx + critterScale * 0.58f, gy - critterScale * 0.82f + heartFloat), critterScale * 0.22f)
     }
 
-    // When waiting, show a crisp tappable storybook thought bubble above their head!
     if (guest.stage == GuestStage.WAITING) {
-        val bob = sin(animTime * 4.2f + guest.id) * 4f
-        val bubbleR = (w * 0.056f).coerceIn(26f, 42f)
-        val bc = Offset(gx, gy - critterScale * 1.75f + bob)
+        val bob = sin(animTime * 4f + guest.id) * 3.5f
+        val bubbleR = (w * 0.056f).coerceIn(26f, 40f)
+        val bc = Offset(gx, gy - critterScale * 1.65f + bob)
 
-        // Thought bubble tail dots
-        drawCircle(WarmCream, 5f, Offset(gx, bc.y + bubbleR + 9f))
-        drawCircle(StorybookInk, 5f, Offset(gx, bc.y + bubbleR + 9f), style = Stroke(1.6f))
+        drawCircle(WarmCream, 4.5f, Offset(gx, bc.y + bubbleR + 8f))
+        drawCircle(StorybookInk, 4.5f, Offset(gx, bc.y + bubbleR + 8f), style = Stroke(1.5f))
 
-        // Main bubble + warm promptness ring
+        drawCircle(StorybookInk.copy(alpha = 0.14f), bubbleR + 1f, Offset(bc.x, bc.y + 3f))
         drawCircle(WarmCream, bubbleR, bc)
         val patienceFrac = (guest.patienceRemaining / guest.maxPatience).coerceIn(0f, 1f)
-        val ringColor = if (patienceFrac > 0.35f) Color(0xFF72A362) else HoneyGold
+        val ringColor = if (patienceFrac > 0.35f) Color(0xFF4F7E4D) else HoneyGold
         drawArc(
             color = ringColor,
             startAngle = -90f,
@@ -923,33 +922,29 @@ private fun DrawScope.drawGuestWithOrder(w: Float, h: Float, guest: CafeGuest, a
             useCenter = false,
             topLeft = Offset(bc.x - bubbleR, bc.y - bubbleR),
             size = Size(bubbleR * 2f, bubbleR * 2f),
-            style = Stroke(4.2f, cap = StrokeCap.Round)
+            style = Stroke(4f, cap = StrokeCap.Round)
         )
-        drawCircle(StorybookInk, bubbleR, bc, style = Stroke(1.8f))
+        drawCircle(StorybookInk, bubbleR, bc, style = Stroke(1.7f))
 
-        // Desired recipe art inside the thought bubble
         drawRecipeArt(guest.wantedRecipe, bc, bubbleR * 0.62f, animTime)
 
-        // Gold star badge if this is their favorite recipe (+35% bonus!)
         if (guest.isFavoriteOrder) {
-            drawStarSparkle(Offset(bc.x + bubbleR * 0.72f, bc.y - bubbleR * 0.68f), bubbleR * 0.34f, Color(0xFFFFD54F))
+            drawStarSparkle(Offset(bc.x + bubbleR * 0.72f, bc.y - bubbleR * 0.68f), bubbleR * 0.32f, Color(0xFFFFD54F))
         }
     }
 }
 
 private fun DrawScope.drawDroppedTip(w: Float, h: Float, tip: DroppedTip, animTime: Float) {
     val tx = w * tip.x
-    val ty = h * tip.y + sin(animTime * 4.5f + tip.id) * 3.5f
-    val r = (w * 0.032f).coerceIn(14f, 24f)
-
-    // Pulsing golden halo so tips are inviting to tap
+    val ty = h * tip.y + sin(animTime * 4.5f + tip.id) * 3f
+    val r = (w * 0.032f).coerceIn(14f, 22f)
     val pulse = 0.65f + 0.35f * sin(animTime * 5.2f + tip.id)
-    drawCircle(Color(0xFFFFDF73).copy(alpha = 0.36f * pulse), r * 1.55f, Offset(tx, ty))
+    drawCircle(Color(0xFFFFDF73).copy(alpha = 0.35f * pulse), r * 1.50f, Offset(tx, ty))
     drawAcornIcon(Offset(tx, ty), r)
-    drawStarSparkle(Offset(tx + r * 0.75f, ty - r * 0.75f), r * 0.45f * pulse, Color(0xFFFFF8D6))
+    drawStarSparkle(Offset(tx + r * 0.74f, ty - r * 0.74f), r * 0.42f * pulse, Color(0xFFFFF8D6))
 }
 
-private fun DrawScope.drawAtmosphericLighting(
+private fun DrawScope.drawSceneLighting(
     w: Float,
     h: Float,
     nightFactor: Float,
@@ -957,29 +952,27 @@ private fun DrawScope.drawAtmosphericLighting(
     isRushActive: Boolean,
     animTime: Float
 ) {
-    // Diagonal sunlit rays streaming through the windows during daytime!
     if (nightFactor < 0.45f && !isRaining) {
-        val beamAlpha = (0.14f * (1f - nightFactor * 2f)).coerceAtLeast(0f)
-        for (startX in listOf(w * 0.18f, w * 0.60f)) {
+        val beamAlpha = (0.12f * (1f - nightFactor * 2f)).coerceAtLeast(0f)
+        for (startX in listOf(w * 0.12f, w * 0.56f)) {
             val beam = Path().apply {
-                moveTo(startX, h * 0.16f)
-                lineTo(startX + w * 0.22f, h * 0.16f)
-                lineTo(startX + w * 0.36f, h * 0.95f)
-                lineTo(startX + w * 0.04f, h * 0.95f)
+                moveTo(startX, h * 0.22f)
+                lineTo(startX + w * 0.22f, h * 0.22f)
+                lineTo(startX + w * 0.36f, h * 0.96f)
+                lineTo(startX + w * 0.04f, h * 0.96f)
                 close()
             }
             drawPath(
                 beam,
                 Brush.verticalGradient(
                     listOf(Color(0xFFFFF1C7).copy(alpha = beamAlpha), Color.Transparent),
-                    h * 0.16f,
-                    h * 0.95f
+                    h * 0.22f,
+                    h * 0.96f
                 )
             )
         }
     }
 
-    // Subtle twilight indigo ambience tint so interior lanterns really pop!
     if (nightFactor > 0.2f) {
         drawRect(
             color = Color(0xFF1F1B33).copy(alpha = nightFactor * 0.20f),
@@ -988,9 +981,8 @@ private fun DrawScope.drawAtmosphericLighting(
         )
     }
 
-    // Golden warm shimmer frame during Oven Rush or Bard Festival Glow!
     if (isRushActive) {
-        val pulse = 0.12f + 0.08f * sin(animTime * 5.5f)
+        val pulse = 0.10f + 0.07f * sin(animTime * 5.5f)
         drawRect(
             brush = Brush.radialGradient(
                 listOf(Color.Transparent, Color(0xFFFFCA54).copy(alpha = pulse)),

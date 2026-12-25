@@ -93,10 +93,11 @@ fun BakeryGameScreen(viewModel: BakeryViewModel) {
             )
         }
 
-        // Tactile quick-action & Cozy Rush streak strip
+        // Tactile quick-action bar: Bake | Serve / Rush | Brew
         ActiveActionStrip(
             state = state,
             onTapStation = viewModel::tapStation,
+            onQuickServe = viewModel::quickServeOrCollect,
             onWelcomeVisitor = viewModel::welcomeSpecialVisitor
         )
 

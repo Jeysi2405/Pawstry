@@ -79,6 +79,12 @@ class BakeryViewModel(application: Application) : AndroidViewModel(application) 
         dispatchEvents(result.events, result.state, isPassiveTick = false)
     }
 
+    fun quickServeOrCollect() {
+        val result = BakerySimulation.quickServeOrCollect(_state.value)
+        _state.value = result.state
+        dispatchEvents(result.events, result.state, isPassiveTick = false)
+    }
+
     fun tapTip(tipId: Long) {
         val result = BakerySimulation.collectTip(_state.value, tipId)
         _state.value = result.state
