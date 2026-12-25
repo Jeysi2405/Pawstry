@@ -194,7 +194,7 @@ fun TopCafeHud(
             }
         }
 
-        // CafÃ© Rank & Warmth pill
+        // Shop Rank & Warmth pill
         Surface(
             modifier = Modifier.weight(1f),
             color = CozyColors.CreamCard.copy(alpha = 0.94f),
@@ -221,7 +221,7 @@ fun TopCafeHud(
                     if (state.starFlour > 0) {
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "â˜…${state.starFlour}",
+                            text = "\u2605${state.starFlour}",
                             style = MaterialTheme.typography.labelSmall,
                             color = CozyColors.StarPlum,
                             fontWeight = FontWeight.Bold
@@ -299,7 +299,7 @@ fun ActiveActionStrip(
                         CozyVectorIcon(CozyIconKind.SPARKLE, CozyColors.Terracotta, size = 18.dp)
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "${state.specialVisitor.visitorName} is visiting!",
+                            text = "${state.specialVisitor.visitorName} dropped by!",
                             style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp),
                             color = CozyColors.EspressoInk,
                             maxLines = 1,
@@ -307,7 +307,7 @@ fun ActiveActionStrip(
                         )
                     }
                     Text(
-                        text = "Welcome (2x)",
+                        text = "Greet (2x)",
                         style = MaterialTheme.typography.labelMedium,
                         color = CozyColors.Terracotta,
                         fontWeight = FontWeight.Bold
@@ -352,19 +352,19 @@ fun ActiveActionStrip(
                     if (activeBoostSec > 0f) {
                         val mult = if (state.ovenRushRemainingSec > 0f && state.specialVisitor.isBoostActive) "4x" else "2x"
                         Text(
-                            text = "COZY RUSH $mult",
+                            text = "RUSH $mult",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = CozyColors.Terracotta,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = "${activeBoostSec.toInt()}s warm glow",
+                            text = "${activeBoostSec.toInt()}s left",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = CozyColors.EspressoInk
                         )
                     } else {
                         Text(
-                            text = "Tap Guests for Rush",
+                            text = "Tap guests for Rush",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
                             color = CozyColors.CocoaMuted,
                             maxLines = 1
@@ -448,14 +448,14 @@ fun OfflineWelcomeDialog(
         containerColor = CozyColors.CreamCard,
         title = {
             Text(
-                text = "Welcome Back to Pawstry!",
+                text = "Welcome Back!",
                 style = MaterialTheme.typography.titleMedium
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "While you were away for $durationLabel, your cozy cafÃ© kept baking warm treats for the woodland village.",
+                    text = "You were away for $durationLabel. Your shop kept baking while you were gone.",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Surface(
@@ -478,7 +478,7 @@ fun OfflineWelcomeDialog(
                     }
                 }
                 Text(
-                    text = "Estimated regulars served: ${report.ordersEstimated}",
+                    text = "Guests served: ${report.ordersEstimated}",
                     style = MaterialTheme.typography.labelMedium,
                     color = CozyColors.SageGreen
                 )
@@ -489,7 +489,7 @@ fun OfflineWelcomeDialog(
                 onClick = onCollect,
                 colors = ButtonDefaults.buttonColors(containerColor = CozyColors.Terracotta)
             ) {
-                Text("Warmly Collect")
+                Text("Collect")
             }
         }
     )
@@ -506,16 +506,16 @@ fun FestivalConfirmDialog(
         onDismissRequest = onDismiss,
         containerColor = CozyColors.CreamCard,
         title = {
-            Text("Host the Autumn Harvest Festival?", style = MaterialTheme.typography.titleMedium)
+            Text("Start Harvest Festival?", style = MaterialTheme.typography.titleMedium)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Celebrate a season of baking! You will earn +$potentialStarFlour Star Flour (total ${currentStarFlour + potentialStarFlour}, granting +${(currentStarFlour + potentialStarFlour) * 25}% permanent earnings).",
+                    text = "Earn +$potentialStarFlour Star Flour (total ${currentStarFlour + potentialStarFlour}, +${(currentStarFlour + potentialStarFlour) * 25}% permanent income).",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = "Your cafÃ© recipes, staff, and dÃ©cor start fresh for the new season, while your Star Flour, Guestbook, Milestones, and Lifetime stats stay forever.",
+                    text = "Menu, staff, and decor reset for the new season. Star Flour, Guests, Goals, and Stats carry over.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -525,12 +525,12 @@ fun FestivalConfirmDialog(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = CozyColors.StarPlum)
             ) {
-                Text("Host Festival (+$potentialStarFlour â˜…)")
+                Text("Start (+$potentialStarFlour \u2605)")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Not Yet", color = CozyColors.CocoaMuted)
+                Text("Cancel", color = CozyColors.CocoaMuted)
             }
         }
     )
@@ -576,7 +576,7 @@ fun InAppUpdateDialog(
                 when (updateState) {
                     is UpdateState.Downloading -> {
                         Text(
-                            text = "Downloading update… ${updateState.progressPercent}%",
+                            text = "Downloading update... ${updateState.progressPercent}%",
                             style = MaterialTheme.typography.labelMedium,
                             color = CozyColors.SageGreen
                         )
@@ -632,7 +632,7 @@ fun InAppUpdateDialog(
                         enabled = false,
                         colors = ButtonDefaults.buttonColors(containerColor = CozyColors.WarmSand)
                     ) {
-                        Text("Downloading…")
+                        Text("Downloading...")
                     }
                 }
 

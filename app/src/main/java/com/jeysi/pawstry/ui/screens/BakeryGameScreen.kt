@@ -48,9 +48,9 @@ import com.jeysi.pawstry.updater.UpdateState
 private enum class CafeTab(val label: String, val icon: CozyIconKind) {
     MENU("Menu", CozyIconKind.MENU_CROISSANT),
     STAFF("Staff", CozyIconKind.STAFF_PAW),
-    DECOR("DÃ©cor", CozyIconKind.DECOR_LAMP),
+    DECOR("Decor", CozyIconKind.DECOR_LAMP),
     JOURNAL("Journal", CozyIconKind.JOURNAL_BOOK),
-    CAFE("CafÃ©", CozyIconKind.SETTINGS_GEAR)
+    CAFE("Settings", CozyIconKind.SETTINGS_GEAR)
 }
 
 @Composable

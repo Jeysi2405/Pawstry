@@ -36,11 +36,11 @@ data class SimResult(
 
 /**
  * Pure Kotlin real-time simulation step and player interaction handlers for Pawstry.
- * Coordinates use normalized 0..1 cafÃ© canvas space so rendering adapts cleanly to any screen.
+ * Coordinates use normalized 0..1 shop canvas space so rendering adapts cleanly to any screen.
  */
 object BakerySimulation {
 
-    // Normalized seat positions (x, y) inside the cozy 2D cafÃ© interior
+    // Normalized seat positions (x, y) inside the 2D shop interior
     val seatPositions: List<Pair<Float, Float>> = listOf(
         0.24f to 0.80f, // Seat 0: Starter Oak Table
         0.50f to 0.82f, // Seat 1: Second Bistro Table
@@ -75,7 +75,7 @@ object BakerySimulation {
         // 1. Advance daylight cycle (~210 seconds per full cozy day)
         val nextDayTime = (state.dayTime + dt / 210f) % 1f
         val isRainingAuto = if (nextDayTime < state.dayTime) {
-            // New day â€” 30% chance of gentle cozy rain
+            // New day: 30% chance of light rain
             rng.nextFloat() < 0.30f
         } else {
             state.isRainingAuto
@@ -215,7 +215,7 @@ object BakerySimulation {
                                 id = nextId++,
                                 x = guest.x + 0.05f,
                                 y = guest.y - 0.13f,
-                                text = "â™¥",
+                                text = "\u2665",
                                 colorHex = 0xFFE56B5B,
                                 isHeart = true
                             )
@@ -391,7 +391,7 @@ object BakerySimulation {
                     id = nextId++,
                     x = pos.first + (rng.nextFloat() - 0.5f) * 0.06f,
                     y = pos.second - 0.03f,
-                    text = "+${BakeryEconomy.formatAcorns(takeawayPay)} fresh!",
+                    text = "+${BakeryEconomy.formatAcorns(takeawayPay)}",
                     colorHex = 0xFFFFD86B
                 )
             )
@@ -407,7 +407,7 @@ object BakerySimulation {
                         id = nextId++,
                         x = pos.first,
                         y = pos.second - 0.03f,
-                        text = "Fresh ${runtime.activeRecipe.displayName.substringBefore(' ')}!",
+                        text = "Ready!",
                         colorHex = 0xFFFFE5A8
                     )
                 )
@@ -423,7 +423,7 @@ object BakerySimulation {
                         id = nextId++,
                         x = pos.first + (rng.nextFloat() - 0.5f) * 0.05f,
                         y = pos.second,
-                        text = if (station == StationType.OVEN) "Knead!" else "Pour!",
+                        text = if (station == StationType.OVEN) "Bake!" else "Brew!",
                         colorHex = 0xFFFFF5E1
                     )
                 )
@@ -482,7 +482,7 @@ object BakerySimulation {
                 id = nextId++,
                 x = target.x,
                 y = target.y - 0.12f,
-                text = "+${BakeryEconomy.formatAcorns(payout)} Handmade!",
+                text = "+${BakeryEconomy.formatAcorns(payout)} Bonus!",
                 colorHex = 0xFFFFD86B
             )
         )
@@ -491,7 +491,7 @@ object BakerySimulation {
                 id = nextId++,
                 x = target.x + 0.06f,
                 y = target.y - 0.14f,
-                text = if (target.isFavoriteOrder) "â™¥ Favorite!" else "â™¥",
+                text = if (target.isFavoriteOrder) "Favorite!" else "\u2665",
                 colorHex = 0xFFE56B5B,
                 isHeart = true
             )
@@ -545,7 +545,7 @@ object BakerySimulation {
             id = nextId++,
             x = tip.x,
             y = tip.y - 0.05f,
-            text = "+${BakeryEconomy.formatAcorns(bonus)} â˜…",
+            text = "+${BakeryEconomy.formatAcorns(bonus)} Tip",
             colorHex = 0xFFFFDF73
         )
         return SimResult(
@@ -569,7 +569,7 @@ object BakerySimulation {
             id = nextId++,
             x = 0.50f,
             y = 0.36f,
-            text = "2x Cozy Glow! +${BakeryEconomy.formatAcorns(gift)}",
+            text = "2x Boost! +${BakeryEconomy.formatAcorns(gift)}",
             colorHex = 0xFFFFE082
         )
         return SimResult(
@@ -732,7 +732,7 @@ object BakerySimulation {
         var amount = BakeryEconomy.recipeValue(state, guest.wantedRecipe)
         if (guest.isFavoriteOrder) amount *= 1.35
         if (handmade) amount *= 1.40
-        // "Fresh & Warm" promptness bonus (no penalty if slowâ€”pure cozy bonus!)
+        // Promptness bonus (no penalty if slow)
         if (guest.patienceRemaining > guest.maxPatience * 0.35f) {
             amount *= 1.15
         }
@@ -740,7 +740,7 @@ object BakerySimulation {
     }
 
     private fun pickVisitorName(rng: Random): String {
-        val names = listOf("Traveling Bard Fox", "Lantern Moth Merchant", "Wandering Tea Badger", "Sunbeam Songbird")
+        val names = listOf("Street Musician", "Tea Merchant", "Food Critic", "Local Postman")
         return names.random(rng)
     }
 

@@ -95,10 +95,10 @@ fun MenuRecipesTab(
                         }
                         Text(
                             text = if (level > 0) {
-                                val msText = if (nextMilestone != null) " â€¢ Boost at Lv.$nextMilestone" else " â€¢ Mastered"
-                                "${BakeryEconomy.formatAcorns(currentVal)} / order â€¢ ${String.format("%.1fs", bakeTime)}$msText"
+                                val msText = if (nextMilestone != null) " \u00B7 Bonus at Lv.$nextMilestone" else " \u00B7 Maxed"
+                                "${BakeryEconomy.formatAcorns(currentVal)} Acorns \u00B7 ${String.format("%.1fs", bakeTime)}$msText"
                             } else {
-                                "${recipe.station.displayName} â€¢ ${recipe.subtitle}"
+                                "${recipe.station.displayName} \u00B7 ${recipe.subtitle}"
                             },
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.5.sp),
                             color = CozyColors.CocoaMuted,
@@ -144,7 +144,7 @@ fun StaffHelpersTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "${helper.displayName} â€¢ ${helper.roleTitle}",
+                                text = "${helper.displayName} \u00B7 ${helper.roleTitle}",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = CozyColors.EspressoInk
                             )
@@ -205,7 +205,7 @@ fun DecorUpgradesTab(
                         Spacer(Modifier.height(2.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             SmallPillBadge(decor.effectLabel, Color(0xFFF7E5C6), CozyColors.Terracotta)
-                            SmallPillBadge("+${decor.warmthBonus} â™¥", Color(0xFFF7DFDC), CozyColors.BerryBlush)
+                            SmallPillBadge("+${decor.warmthBonus} Warmth", Color(0xFFF7DFDC), CozyColors.BerryBlush)
                         }
                         Spacer(Modifier.height(2.dp))
                         Text(
@@ -222,7 +222,7 @@ fun DecorUpgradesTab(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
-                                text = "Placed âœ“",
+                                text = "Placed \u2713",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = CozyColors.SageGreen,
                                 fontWeight = FontWeight.Bold,
@@ -261,13 +261,13 @@ fun JournalAndGuestbookTab(
         ) {
             val claimable = BakeryEconomy.claimableMilestoneCount(state)
             SegmentChip(
-                text = if (claimable > 0) "Goals ($claimable ready)" else "Cozy Goals",
+                text = if (claimable > 0) "Goals ($claimable ready)" else "Goals",
                 selected = !showGuestbook,
                 onClick = { showGuestbook = false },
                 modifier = Modifier.weight(1f)
             )
             SegmentChip(
-                text = "Regulars (${state.regularVisits.size}/${RegularId.entries.size})",
+                text = "Guests (${state.regularVisits.size}/${RegularId.entries.size})",
                 selected = showGuestbook,
                 onClick = { showGuestbook = true },
                 modifier = Modifier.weight(1f)
@@ -315,7 +315,7 @@ fun JournalAndGuestbookTab(
                                 )
                                 Spacer(Modifier.height(3.dp))
                                 Text(
-                                    text = "${minOf(progress, ms.target)} / ${ms.target}  â€¢  +${BakeryEconomy.formatAcorns(ms.rewardAcorns)} Acorns, +${ms.rewardWarmth} â™¥",
+                                    text = "${minOf(progress, ms.target)} / ${ms.target} \u00B7 +${BakeryEconomy.formatAcorns(ms.rewardAcorns)} Acorns \u00B7 +${ms.rewardWarmth} Warmth",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
                                     color = CozyColors.CocoaMuted
                                 )
@@ -324,7 +324,7 @@ fun JournalAndGuestbookTab(
                             when {
                                 claimed -> {
                                     Text(
-                                        text = "Done âœ“",
+                                        text = "Done \u2713",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = CozyColors.SageGreen,
                                         fontWeight = FontWeight.Bold
@@ -370,18 +370,18 @@ fun JournalAndGuestbookTab(
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "${regular.displayName} the ${regular.species}",
+                                        text = "${regular.displayName} \u00B7 ${regular.species}",
                                         style = MaterialTheme.typography.titleSmall
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     SmallPillBadge(
-                                        text = if (visits > 0) "${visits}x visited" else "Not yet met",
+                                        text = if (visits > 0) "${visits}x" else "Unmet",
                                         bg = if (visits > 0) Color(0xFFDDEBD8) else CozyColors.WarmSand,
                                         fg = if (visits > 0) CozyColors.SageGreen else CozyColors.CocoaMuted
                                     )
                                 }
                                 Text(
-                                    text = "Loves: ${regular.favoriteRecipe.displayName}",
+                                    text = "Favorite: ${regular.favoriteRecipe.displayName}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = CozyColors.Terracotta
                                 )
@@ -435,14 +435,14 @@ fun CafeSettingsAndUpdatesTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Autumn Harvest Festival", style = MaterialTheme.typography.titleMedium)
-                        SmallPillBadge("â˜… ${state.starFlour} Star Flour", Color(0xFFEAE1F2), CozyColors.StarPlum)
+                        Text("Harvest Festival", style = MaterialTheme.typography.titleMedium)
+                        SmallPillBadge("\u2605 ${state.starFlour} Star Flour", Color(0xFFEAE1F2), CozyColors.StarPlum)
                     }
                     Text(
                         text = if (potentialFlour > 0) {
-                            "Your bakery is ready! Host the seasonal festival for +$potentialFlour permanent Star Flour (+${potentialFlour * 25}% cafÃ© earnings forever)."
+                            "Ready to start! Earn +$potentialFlour Star Flour (+${potentialFlour * 25}% permanent income)."
                         } else {
-                            "Earn 25K acorns in a season to unlock Star Flour (+25% permanent earnings each). Progress: ${BakeryEconomy.formatAcorns(state.runAcorns)} / 25K"
+                            "Earn 25K Acorns this season to unlock Star Flour (+25% permanent income each). Progress: ${BakeryEconomy.formatAcorns(state.runAcorns)} / 25K"
                         },
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp)
                     )
@@ -454,35 +454,35 @@ fun CafeSettingsAndUpdatesTab(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            if (potentialFlour > 0) "Host Harvest Festival (+$potentialFlour â˜…)" else "Unlocks at 25K Seasonal Acorns"
+                            if (potentialFlour > 0) "Start Festival (+$potentialFlour \u2605)" else "Unlocks at 25K Acorns"
                         )
                     }
                 }
             }
         }
 
-        // 2. Cozy Preferences
+        // 2. Settings
         item {
             CozyItemCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Cozy Preferences", style = MaterialTheme.typography.titleMedium)
-                    PreferenceToggleRow("Cozy Audio Chimes", state.soundEnabled, onToggleSound)
-                    PreferenceToggleRow("Gentle Haptics", state.hapticsEnabled, onToggleHaptics)
+                    Text("Settings", style = MaterialTheme.typography.titleMedium)
+                    PreferenceToggleRow("Sound Effects", state.soundEnabled, onToggleSound)
+                    PreferenceToggleRow("Haptics", state.hapticsEnabled, onToggleHaptics)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Window Sky & Weather", style = MaterialTheme.typography.titleSmall)
-                            Text("Currently: ${state.weatherMode.label}", style = MaterialTheme.typography.bodyMedium)
+                            Text("Sky & Weather", style = MaterialTheme.typography.titleSmall)
+                            Text("Current: ${state.weatherMode.label}", style = MaterialTheme.typography.bodyMedium)
                         }
                         OutlinedButton(
                             onClick = onCycleWeather,
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, CozyColors.Terracotta)
                         ) {
-                            Text("Switch", color = CozyColors.Terracotta)
+                            Text("Change", color = CozyColors.Terracotta)
                         }
                     }
                 }
@@ -498,14 +498,14 @@ fun CafeSettingsAndUpdatesTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("App Updates", style = MaterialTheme.typography.titleMedium)
+                        Text("Updates", style = MaterialTheme.typography.titleMedium)
                         SmallPillBadge("v${BuildConfig.VERSION_NAME}", CozyColors.WarmSand, CozyColors.EspressoInk)
                     }
 
                     when (updateState) {
                         UpdateState.Idle -> {
                             Text(
-                                "Check GitHub Releases for new recipes, helpers, and cozy updates.",
+                                "Check GitHub for the latest version of Pawstry.",
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             OutlinedButton(
@@ -518,7 +518,7 @@ fun CafeSettingsAndUpdatesTab(
                         }
 
                         UpdateState.Checking -> {
-                            Text("Checking GitHub Releasesâ€¦", style = MaterialTheme.typography.bodyMedium)
+                            Text("Checking for updates...", style = MaterialTheme.typography.bodyMedium)
                             LinearProgressIndicator(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -529,7 +529,7 @@ fun CafeSettingsAndUpdatesTab(
 
                         is UpdateState.UpToDate -> {
                             Text(
-                                "You're on the latest version (v${updateState.currentVersion})!",
+                                "Up to date (v${updateState.currentVersion}).",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CozyColors.SageGreen
                             )
@@ -544,7 +544,7 @@ fun CafeSettingsAndUpdatesTab(
 
                         is UpdateState.UpdateAvailable -> {
                             Text(
-                                "New version v${updateState.release.versionName} is available!",
+                                "Version v${updateState.release.versionName} is available.",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = CozyColors.Terracotta
                             )
@@ -564,7 +564,7 @@ fun CafeSettingsAndUpdatesTab(
 
                         is UpdateState.Downloading -> {
                             Text(
-                                "Downloading v${updateState.release.versionName}â€¦ ${updateState.progressPercent}%",
+                                "Downloading v${updateState.release.versionName}... ${updateState.progressPercent}%",
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             LinearProgressIndicator(
@@ -578,7 +578,7 @@ fun CafeSettingsAndUpdatesTab(
 
                         is UpdateState.ReadyToInstall -> {
                             Text(
-                                "Update v${updateState.release.versionName} downloaded and ready!",
+                                "v${updateState.release.versionName} is downloaded and ready.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = CozyColors.SageGreen
                             )
@@ -611,18 +611,18 @@ fun CafeSettingsAndUpdatesTab(
             }
         }
 
-        // 4. Lifetime Stats & Reset
+        // 4. Stats & Reset
         item {
             CozyItemCard {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Bakery Ledger", style = MaterialTheme.typography.titleMedium)
-                    Text("Lifetime Acorns: ${BakeryEconomy.formatAcorns(state.lifetimeAcorns)}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Regulars Served: ${state.totalServed} (${state.totalHandmadeServes} handmade)", style = MaterialTheme.typography.bodyMedium)
-                    Text("Treats Baked & Brewed: ${state.totalCrafted}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Harvest Festivals Hosted: ${state.festivalsHosted}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Stats", style = MaterialTheme.typography.titleMedium)
+                    Text("Total Acorns: ${BakeryEconomy.formatAcorns(state.lifetimeAcorns)}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Guests Served: ${state.totalServed} (${state.totalHandmadeServes} tapped)", style = MaterialTheme.typography.bodyMedium)
+                    Text("Items Made: ${state.totalCrafted}", style = MaterialTheme.typography.bodyMedium)
+                    Text("Festivals Hosted: ${state.festivalsHosted}", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(6.dp))
                     TextButton(onClick = { showResetDialog = true }) {
-                        Text("Reset Bakery Save", color = CozyColors.BerryBlush)
+                        Text("Reset Save", color = CozyColors.BerryBlush)
                     }
                 }
             }
@@ -646,7 +646,7 @@ fun CafeSettingsAndUpdatesTab(
             onDismissRequest = { showResetDialog = false },
             containerColor = CozyColors.CreamCard,
             title = { Text("Reset Pawstry?", style = MaterialTheme.typography.titleMedium) },
-            text = { Text("This clears all acorns, recipes, helpers, dÃ©cor, and Star Flour.", style = MaterialTheme.typography.bodyMedium) },
+            text = { Text("This clears all Acorns, menu items, staff, decor, and Star Flour.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 Button(
                     onClick = {

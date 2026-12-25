@@ -20,13 +20,13 @@ data class CafeRank(
 object BakeryEconomy {
 
     private val cafeRanks = listOf(
-        CafeRank(1, "Hillside Nook", 0, 50),
-        CafeRank(2, "Mossy Corner Bakery", 50, 140),
-        CafeRank(3, "Sunlit CafÃ©", 140, 290),
-        CafeRank(4, "Woodland Patisserie", 290, 520),
-        CafeRank(5, "Golden Hearth House", 520, 860),
-        CafeRank(6, "Starlight Conservatory", 860, 1_350),
-        CafeRank(7, "Grand Pawstry House", 1_350, null)
+        CafeRank(1, "Corner Stand", 0, 50),
+        CafeRank(2, "Small Bakery", 50, 140),
+        CafeRank(3, "Town Bakery", 140, 290),
+        CafeRank(4, "Busy Bakehouse", 290, 520),
+        CafeRank(5, "Sweet Shop", 520, 860),
+        CafeRank(6, "Grand Bakery", 860, 1_350),
+        CafeRank(7, "Pawstry Flagship", 1_350, null)
     )
 
     fun recipeLevel(state: GameState, recipe: RecipeId): Int =

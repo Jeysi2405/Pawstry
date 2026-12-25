@@ -1,7 +1,7 @@
 ﻿package com.jeysi.pawstry.model
 
 enum class StationType(val displayName: String) {
-    OVEN("Stone Oven"),
+    OVEN("Oven"),
     ESPRESSO_BAR("Coffee Bar")
 }
 
@@ -19,7 +19,7 @@ enum class RecipeId(
 ) {
     BUTTER_CROISSANT(
         displayName = "Butter Croissant",
-        subtitle = "Flaky golden layers fresh from the hearth",
+        subtitle = "Flaky butter pastry",
         station = StationType.OVEN,
         baseValue = 8.0,
         baseTimeSec = 3.2f,
@@ -30,8 +30,8 @@ enum class RecipeId(
         secondaryHex = 0xFFF7D07A
     ),
     WOODLAND_DRIP(
-        displayName = "Woodland Drip",
-        subtitle = "Nutty slow-poured roast with pine-honey aroma",
+        displayName = "Drip Coffee",
+        subtitle = "Fresh house roast",
         station = StationType.ESPRESSO_BAR,
         baseValue = 11.0,
         baseTimeSec = 2.9f,
@@ -42,8 +42,8 @@ enum class RecipeId(
         secondaryHex = 0xFFD9B89C
     ),
     HONEY_CINNAMON_ROLL(
-        displayName = "Honey Cinnamon Roll",
-        subtitle = "Swirled brioche glazed in warm clover honey",
+        displayName = "Cinnamon Roll",
+        subtitle = "Sweet roll with honey glaze",
         station = StationType.OVEN,
         baseValue = 28.0,
         baseTimeSec = 3.8f,
@@ -54,8 +54,8 @@ enum class RecipeId(
         secondaryHex = 0xFFFFF2DD
     ),
     MAPLE_OAT_LATTE(
-        displayName = "Maple Oat Latte",
-        subtitle = "Velvety steamed oat milk with a heart of foam",
+        displayName = "Oat Latte",
+        subtitle = "Espresso with steamed oat milk",
         station = StationType.ESPRESSO_BAR,
         baseValue = 52.0,
         baseTimeSec = 3.5f,
@@ -66,8 +66,8 @@ enum class RecipeId(
         secondaryHex = 0xFFFAF1E3
     ),
     WILD_BERRY_TART(
-        displayName = "Wild Berry Tart",
-        subtitle = "Crisp almond crust brimming with woodland berries",
+        displayName = "Berry Tart",
+        subtitle = "Crisp crust topped with berries",
         station = StationType.OVEN,
         baseValue = 110.0,
         baseTimeSec = 4.4f,
@@ -78,8 +78,8 @@ enum class RecipeId(
         secondaryHex = 0xFFE8B878
     ),
     MATCHA_CREAM_ROLL(
-        displayName = "Matcha Cream Roll",
-        subtitle = "Cloud-soft green tea sponge and vanilla cream",
+        displayName = "Matcha Roll",
+        subtitle = "Green tea sponge with cream",
         station = StationType.ESPRESSO_BAR,
         baseValue = 225.0,
         baseTimeSec = 4.2f,
@@ -91,7 +91,7 @@ enum class RecipeId(
     ),
     CHESTNUT_SCONE(
         displayName = "Chestnut Scone",
-        subtitle = "Toasted woodland chestnuts folded in sweet butter",
+        subtitle = "Butter scone with roasted chestnuts",
         station = StationType.OVEN,
         baseValue = 470.0,
         baseTimeSec = 4.8f,
@@ -102,8 +102,8 @@ enum class RecipeId(
         secondaryHex = 0xFFE6C296
     ),
     SPICED_CHAI_STEAM(
-        displayName = "Spiced Chai Steam",
-        subtitle = "Cardamom, star anise, and cinnamon-dusted foam",
+        displayName = "Spiced Chai",
+        subtitle = "Hot black tea with warm spices",
         station = StationType.ESPRESSO_BAR,
         baseValue = 980.0,
         baseTimeSec = 4.6f,
@@ -114,8 +114,8 @@ enum class RecipeId(
         secondaryHex = 0xFFF4DFC0
     ),
     GOLDEN_BRIOCHE(
-        displayName = "Golden Honey Brioche",
-        subtitle = "Braided sunlit loaf brushed with warm amber glaze",
+        displayName = "Honey Brioche",
+        subtitle = "Soft braided honey bread",
         station = StationType.OVEN,
         baseValue = 2_150.0,
         baseTimeSec = 5.4f,
@@ -126,8 +126,8 @@ enum class RecipeId(
         secondaryHex = 0xFFFCE29F
     ),
     STARLIGHT_MILLE_FEUILLE(
-        displayName = "Starlight Mille-Feuille",
-        subtitle = "Caramelized puff pastry layered with vanilla bean custard",
+        displayName = "Cream Mille-Feuille",
+        subtitle = "Layered puff pastry and custard",
         station = StationType.OVEN,
         baseValue = 5_200.0,
         baseTimeSec = 6.0f,
@@ -151,9 +151,9 @@ enum class HelperId(
 ) {
     PIP_FOX(
         displayName = "Pip",
-        species = "Red Fox",
-        roleTitle = "Hearth Baker",
-        effectSummary = "Auto-bakes pastries & boosts oven speed +22%/lv",
+        species = "Fox",
+        roleTitle = "Baker",
+        effectSummary = "Auto-bakes \u00B7 +22% Oven speed / lv",
         baseHireCost = 45.0,
         warmthBonus = 18,
         primaryColorHex = 0xFFD96932,
@@ -161,9 +161,9 @@ enum class HelperId(
     ),
     MOCHI_CAT(
         displayName = "Mochi",
-        species = "Calico Cat",
-        roleTitle = "Head Barista",
-        effectSummary = "Auto-brews drinks & speeds coffee bar +22%/lv",
+        species = "Cat",
+        roleTitle = "Barista",
+        effectSummary = "Auto-brews \u00B7 +22% Coffee Bar speed / lv",
         baseHireCost = 110.0,
         warmthBonus = 24,
         primaryColorHex = 0xFFF0D5B2,
@@ -172,8 +172,8 @@ enum class HelperId(
     BRAMBLE_HEDGEHOG(
         displayName = "Bramble",
         species = "Hedgehog",
-        roleTitle = "Table Greeter",
-        effectSummary = "Auto-collects tips & boosts guest tips +16%/lv",
+        roleTitle = "Greeter",
+        effectSummary = "Auto-collects tips \u00B7 +16% tips / lv",
         baseHireCost = 320.0,
         warmthBonus = 34,
         primaryColorHex = 0xFF8C6447,
@@ -181,9 +181,9 @@ enum class HelperId(
     ),
     WILLOW_OWL(
         displayName = "Willow",
-        species = "Barn Owl",
-        roleTitle = "Master Patissier",
-        effectSummary = "Elevates craft: +20% all recipe value/lv",
+        species = "Owl",
+        roleTitle = "Pastry Chef",
+        effectSummary = "+20% all menu prices / lv",
         baseHireCost = 1_150.0,
         warmthBonus = 52,
         primaryColorHex = 0xFFDFCBB5,
@@ -191,9 +191,9 @@ enum class HelperId(
     ),
     OTIS_BEAR(
         displayName = "Otis",
-        species = "Woodland Bear",
-        roleTitle = "Bean Roaster",
-        effectSummary = "Signature roast: +28% all cafÃ© income/lv",
+        species = "Bear",
+        roleTitle = "Roaster",
+        effectSummary = "+28% all shop income / lv",
         baseHireCost = 4_600.0,
         warmthBonus = 80,
         primaryColorHex = 0xFF7B5036,
@@ -209,57 +209,57 @@ enum class DecorId(
     val warmthBonus: Int
 ) {
     SECOND_TABLE(
-        displayName = "Oak Bistro Table",
-        description = "A round honey-oak table for a second regular",
-        effectLabel = "+1 CafÃ© Seat",
+        displayName = "Oak Table",
+        description = "Adds a second table for guests",
+        effectLabel = "+1 Seat",
         cost = 85.0,
         warmthBonus = 25
     ),
     FAIRY_LIGHTS(
-        displayName = "Warm Fairy Lights",
-        description = "Golden amber bulbs draped along the ceiling beams",
-        effectLabel = "+18% Guest Tips",
+        displayName = "String Lights",
+        description = "Warm lights along the ceiling beams",
+        effectLabel = "+18% Tips",
         cost = 210.0,
         warmthBonus = 40
     ),
     SUNROOM_PLANTS(
-        displayName = "Sunroom Ferns & Ivy",
-        description = "Lush potted ferns & trailing ivy by the arched windows",
+        displayName = "Window Plants",
+        description = "Potted ferns and ivy by the windows",
         effectLabel = "+20% Guest Pace",
         cost = 460.0,
         warmthBonus = 55
     ),
     THIRD_TABLE(
-        displayName = "Window Nook Table",
-        description = "Sunlit seat overlooking the misty pine hillside",
-        effectLabel = "+1 CafÃ© Seat",
+        displayName = "Window Table",
+        description = "Adds a third table near the glass",
+        effectLabel = "+1 Seat",
         cost = 980.0,
         warmthBonus = 75
     ),
     HEARTH_FIREPLACE(
-        displayName = "Crackling Brick Hearth",
-        description = "Warm glowing hearth embers with soft crackling light",
-        effectLabel = "+25% All Earnings",
+        displayName = "Brick Fireplace",
+        description = "Keeps the whole shop warm",
+        effectLabel = "+25% Income",
         cost = 2_400.0,
         warmthBonus = 110
     ),
     VINYL_PLAYER(
-        displayName = "Vintage Vinyl Corner",
-        description = "Spinning acoustic records sending gentle notes through the room",
-        effectLabel = "+35% Rush Duration & Tips",
+        displayName = "Record Player",
+        description = "Plays vinyl records in the corner",
+        effectLabel = "+35% Rush & Tips",
         cost = 5_800.0,
         warmthBonus = 140
     ),
     COPPER_OVEN_HOOD(
-        displayName = "Artisan Copper Hood",
-        description = "Hammered copper dome that keeps pastries golden & swift",
-        effectLabel = "+35% Bake & Brew Speed",
+        displayName = "Copper Oven Hood",
+        description = "Upgrades oven heat and station speed",
+        effectLabel = "+35% Speed",
         cost = 12_500.0,
         warmthBonus = 180
     ),
     FOURTH_TABLE(
-        displayName = "Fireside Plush Booth",
-        description = "The coziest fourth table tucked near the warm hearth",
+        displayName = "Corner Booth",
+        description = "Adds a fourth table for busy hours",
         effectLabel = "+1 Seat & +25% Tips",
         cost = 28_000.0,
         warmthBonus = 240
@@ -277,72 +277,72 @@ enum class RegularId(
 ) {
     FERN_BUNNY(
         displayName = "Fern",
-        species = "Cottontail Bunny",
+        species = "Bunny",
         favoriteRecipe = RecipeId.HONEY_CINNAMON_ROLL,
-        quote = "The cinnamon smell reaches all the way down the mossy trail!",
+        quote = "I can smell the cinnamon from down the road.",
         coatHex = 0xFFDCC3AA,
         bellyHex = 0xFFFAF1E6,
         scarfHex = 0xFF6B8E64
     ),
     BARNABY_BEAR(
         displayName = "Barnaby",
-        species = "Honey Bear",
+        species = "Bear",
         favoriteRecipe = RecipeId.BUTTER_CROISSANT,
-        quote = "Two warm croissants and a sunny corner seat â€” pure bliss.",
+        quote = "Two croissants and a quiet corner seat.",
         coatHex = 0xFF8B5D3E,
         bellyHex = 0xFFD9B491,
         scarfHex = 0xFFC9603F
     ),
     HAZEL_SQUIRREL(
         displayName = "Hazel",
-        species = "Red Squirrel",
+        species = "Squirrel",
         favoriteRecipe = RecipeId.CHESTNUT_SCONE,
-        quote = "Best toasted chestnut scones in the entire whispering woods!",
+        quote = "Best chestnut scones in town.",
         coatHex = 0xFFC76634,
         bellyHex = 0xFFF6DFC6,
         scarfHex = 0xFFE3A638
     ),
     CLOVER_DEER(
         displayName = "Clover",
-        species = "Meadow Fawn",
+        species = "Deer",
         favoriteRecipe = RecipeId.MAPLE_OAT_LATTE,
-        quote = "Mochi always draws the sweetest little leaf in my latte foam.",
+        quote = "Mochi always nails the foam on my latte.",
         coatHex = 0xFFC58B5B,
         bellyHex = 0xFFF7E7D2,
         scarfHex = 0xFF8B5E83
     ),
     MAPLE_RACCOON(
         displayName = "Maple",
-        species = "Curious Raccoon",
+        species = "Raccoon",
         favoriteRecipe = RecipeId.WILD_BERRY_TART,
-        quote = "I came for one berry tart... and left with a whole box.",
+        quote = "Came for one tart, left with a whole box.",
         coatHex = 0xFF86827D,
         bellyHex = 0xFFE6DFD5,
         scarfHex = 0xFFBE4F5E
     ),
     TOBY_FROG(
         displayName = "Toby",
-        species = "Raincoat Frog",
+        species = "Frog",
         favoriteRecipe = RecipeId.MATCHA_CREAM_ROLL,
-        quote = "Rainy afternoons at Pawstry are my favorite days.",
+        quote = "Rainy days at Pawstry are the best.",
         coatHex = 0xFF6D9B5E,
         bellyHex = 0xFFDCE7B8,
         scarfHex = 0xFFE2B03E
     ),
     LUNA_OWL(
         displayName = "Luna",
-        species = "Twilight Owl",
+        species = "Owl",
         favoriteRecipe = RecipeId.SPICED_CHAI_STEAM,
-        quote = "The fairy lights at dusk make my spiced chai taste magical.",
+        quote = "Late evenings and hot chai never miss.",
         coatHex = 0xFF8E7E94,
         bellyHex = 0xFFF1E6DD,
         scarfHex = 0xFFD98B43
     ),
     BISCUIT_SHIBA(
         displayName = "Biscuit",
-        species = "Village Pup",
+        species = "Shiba",
         favoriteRecipe = RecipeId.GOLDEN_BRIOCHE,
-        quote = "Warm brioche crumbs and cozy music â€” 10 out of 10 tail wags!",
+        quote = "Soft bread and good music. Easy 10/10.",
         coatHex = 0xFFDE9446,
         bellyHex = 0xFFFFF4E3,
         scarfHex = 0xFF4F7B8A
@@ -350,10 +350,10 @@ enum class RegularId(
 }
 
 enum class WeatherMode(val label: String) {
-    AUTO("Dynamic Day"),
-    SUNNY("Golden Morning"),
-    RAINY("Cozy Rain"),
-    TWILIGHT("Starlit Dusk")
+    AUTO("Auto"),
+    SUNNY("Morning"),
+    RAINY("Rain"),
+    TWILIGHT("Evening")
 }
 
 enum class GuestStage {
@@ -407,7 +407,7 @@ data class FloatingFeedback(
 
 data class SpecialVisitorState(
     val visitorWaiting: Boolean = false,
-    val visitorName: String = "Bramble Bard",
+    val visitorName: String = "Street Musician",
     val activeRemainingSec: Float = 0f,
     val activeTotalSec: Float = 45f,
     val cooldownSec: Float = 55f
@@ -428,18 +428,18 @@ enum class MilestoneId(
     val rewardAcorns: Double,
     val rewardWarmth: Int
 ) {
-    FIRST_SERVE("First Warm Smile", "Serve your first woodland regular", 1, 35.0, 10),
-    BAKE_10("Flour-Dusted Paws", "Bake or brew 10 cozy treats", 10, 80.0, 15),
-    HIRE_FIRST("A Helping Paw", "Hire your first woodland staff member", 1, 120.0, 20),
-    SERVE_25("Village Favorite", "Serve 25 happy regulars", 25, 280.0, 30),
-    UNLOCK_4_RECIPES("Expanding the Menu", "Unlock 4 bakery & cafÃ© recipes", 4, 520.0, 40),
-    BUY_3_DECOR("Cozy Interior", "Place 3 dÃ©cor upgrades in your cafÃ©", 3, 950.0, 55),
-    SERVE_100("Beloved Gathering Spot", "Serve 100 happy regulars", 100, 2_400.0, 80),
-    HIRE_ALL_STAFF("Full Woodland Crew", "Hire all 5 woodland helpers", 5, 6_500.0, 120),
-    UNLOCK_8_RECIPES("Artisan Patisserie", "Unlock 8 bakery & cafÃ© recipes", 8, 12_000.0, 140),
-    BUY_ALL_DECOR("Storybook Sanctuary", "Collect all 8 cafÃ© dÃ©cor upgrades", 8, 30_000.0, 200),
-    EARN_50K("Golden Harvest", "Earn 50,000 lifetime acorns", 50_000, 15_000.0, 180),
-    SERVE_300("Hearth Legend", "Serve 300 woodland guests", 300, 45_000.0, 250)
+    FIRST_SERVE("First Guest", "Serve 1 guest", 1, 35.0, 10),
+    BAKE_10("Fresh Batch", "Bake or brew 10 items", 10, 80.0, 15),
+    HIRE_FIRST("First Hire", "Hire 1 staff member", 1, 120.0, 20),
+    SERVE_25("Regular Crowd", "Serve 25 guests", 25, 280.0, 30),
+    UNLOCK_4_RECIPES("Growing Menu", "Unlock 4 menu items", 4, 520.0, 40),
+    BUY_3_DECOR("Fixer Upper", "Place 3 decor items", 3, 950.0, 55),
+    SERVE_100("Local Favorite", "Serve 100 guests", 100, 2_400.0, 80),
+    HIRE_ALL_STAFF("Full Team", "Hire all 5 staff members", 5, 6_500.0, 120),
+    UNLOCK_8_RECIPES("Full Menu", "Unlock 8 menu items", 8, 12_000.0, 140),
+    BUY_ALL_DECOR("Fully Furnished", "Place all 8 decor items", 8, 30_000.0, 200),
+    EARN_50K("Big Harvest", "Earn 50K total Acorns", 50_000, 15_000.0, 180),
+    SERVE_300("Town Staple", "Serve 300 guests", 300, 45_000.0, 250)
 }
 
 data class GameState(
@@ -462,7 +462,7 @@ data class GameState(
     val totalHandmadeServes: Long = 0L,
     val streakCount: Int = 0,
     val ovenRushRemainingSec: Float = 0f,
-    val dayTime: Float = 0.22f, // 0..1 continuous day-night cycle
+    val dayTime: Float = 0.22f,
     val weatherMode: WeatherMode = WeatherMode.AUTO,
     val isRainingAuto: Boolean = false,
     val soundEnabled: Boolean = true,

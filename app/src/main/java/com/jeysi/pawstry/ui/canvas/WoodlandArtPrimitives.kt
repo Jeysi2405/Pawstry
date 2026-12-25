@@ -25,7 +25,7 @@ val CozyHeartRed = Color(0xFFD95A4B)
 
 /**
  * Handcrafted 2D stylized vector artwork for every bakery recipe, woodland staff member,
- * woodland regular guest, dÃ©cor icon, and currency emblem in Pawstry.
+ * regular guest, decor icon, and currency emblem in Pawstry.
  */
 object WoodlandArtPrimitives {
 
@@ -336,7 +336,7 @@ object WoodlandArtPrimitives {
     }
 
     /**
-     * Draws one of the 5 adorable animated woodland cafÃ© staff members (Pip, Mochi, Bramble, Willow, Otis).
+     * Draws one of the 5 animated shop staff members (Pip, Mochi, Bramble, Willow, Otis).
      */
     fun DrawScope.drawHelperCritter(
         helper: HelperId,
@@ -485,7 +485,7 @@ object WoodlandArtPrimitives {
     }
 
     /**
-     * Draws one of the 8 adorable woodland cafÃ© regulars (Fern, Barnaby, Hazel, Clover, Maple, Toby, Luna, Biscuit).
+     * Draws one of the 8 shop guest characters (Fern, Barnaby, Hazel, Clover, Maple, Toby, Luna, Biscuit).
      */
     fun DrawScope.drawRegularCritter(
         regular: RegularId,

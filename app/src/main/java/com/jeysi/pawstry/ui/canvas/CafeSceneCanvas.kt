@@ -45,7 +45,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
- * Full-bleed 60fps interactive 2D storybook bakery & cafÃ© canvas.
+ * Full-bleed 60fps interactive 2D bakery and shop canvas.
  * Supports direct tapping on the Stone Oven, Coffee Bar, waiting woodland regulars' order bubbles,
  * and sparkling dropped tips on tables.
  */
@@ -227,7 +227,7 @@ fun CafeSceneCanvas(
             val alpha = (1f - (fb.age / 1.35f)).coerceIn(0f, 1f)
             val cx = w * fb.x
             val cy = h * fb.y
-            if (fb.isHeart && fb.text == "â™¥") {
+            if (fb.isHeart && fb.text == "\u2665") {
                 drawHeartIcon(Offset(cx, cy), w * 0.024f, CozyHeartRed.copy(alpha = alpha))
             } else {
                 feedbackTextPaint.color = android.graphics.Color.argb(
@@ -657,7 +657,7 @@ private fun DrawScope.drawBakeryCounterAndStations(
     val counterH = h * 0.135f
     val counterW = counterRight - counterLeft
 
-    // Main honey-wood cafÃ© counter body
+    // Main wood shop counter body
     drawRoundRect(
         color = Color(0xFF9C6238),
         topLeft = Offset(counterLeft, counterTop),
