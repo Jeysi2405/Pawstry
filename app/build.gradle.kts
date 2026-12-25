@@ -21,8 +21,8 @@ android {
         applicationId = "com.jeysi.pawstry"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.5"
+        versionCode = 3
+        versionName = "1.1.3"
 
         buildConfigField("String", "GITHUB_OWNER", "\"Jeysi2405\"")
         buildConfigField("String", "GITHUB_REPO", "\"Pawstry\"")

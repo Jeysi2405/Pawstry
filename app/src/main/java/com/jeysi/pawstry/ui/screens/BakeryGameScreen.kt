@@ -60,10 +60,12 @@ fun BakeryGameScreen(viewModel: BakeryViewModel) {
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     var activeTab by rememberSaveable { mutableStateOf(CafeTab.MENU) }
     var dismissedUpdateTag by rememberSaveable { mutableStateOf<String?>(null) }
+    var showChangelog by rememberSaveable { mutableStateOf(false) }
 
     val claimableMilestones = BakeryEconomy.claimableMilestoneCount(state)
     val hasUpdateBadge = updateState is UpdateState.UpdateAvailable || updateState is UpdateState.ReadyToInstall
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -150,6 +152,7 @@ fun BakeryGameScreen(viewModel: BakeryViewModel) {
                             onCheckUpdates = { viewModel.checkForUpdates(silent = false) },
                             onDownloadUpdate = viewModel::downloadUpdate,
                             onInstallUpdate = viewModel::installDownloadedUpdate,
+                            onOpenChangelog = { showChangelog = true },
                             onResetCafe = viewModel::resetCafeProgress
                         )
                     }
@@ -238,5 +241,10 @@ fun BakeryGameScreen(viewModel: BakeryViewModel) {
             onInstall = viewModel::installDownloadedUpdate,
             onDismiss = { dismissedUpdateTag = activeReleaseTag }
         )
+    }
+
+    if (showChangelog) {
+        ChangelogScreen(onClose = { showChangelog = false })
+    }
     }
 }

@@ -415,6 +415,7 @@ fun CafeSettingsAndUpdatesTab(
     onCheckUpdates: () -> Unit,
     onDownloadUpdate: (ReleaseInfo) -> Unit,
     onInstallUpdate: () -> Unit,
+    onOpenChangelog: () -> Unit,
     onResetCafe: () -> Unit
 ) {
     var showFestivalDialog by remember { mutableStateOf(false) }
@@ -606,6 +607,15 @@ fun CafeSettingsAndUpdatesTab(
                                 Text("Try Again", color = CozyColors.EspressoInk)
                             }
                         }
+                    }
+
+                    OutlinedButton(
+                        onClick = onOpenChangelog,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, CozyColors.CardBorder),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("View Changelog", color = CozyColors.EspressoInk)
                     }
                 }
             }
